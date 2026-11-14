@@ -19,7 +19,7 @@ _Written once. Loaded everywhere. Proven before it is trusted._
 
 ---
 
-## 💡 What This Is
+## 💡 What It Is
 
 **Intelligence is the source of the rules every AI coding agent follows when it
 works for [@tannergolden](https://github.com/tannergolden)**: Claude Code,
@@ -31,65 +31,52 @@ The rules are written once, as one block, and reach the agents in two pieces:
 | **🏠 Home**         | Each app's own home folder, on every machine   | Your dotfiles run `make agents`                            |
 | **🗂️ Repositories** | One `AGENTS.md` at the root of each repository | A pull request from its stub or `make sync`, merged by you |
 
-The home copy reaches every session, including other people's repositories and
-scratch folders. The repository copy travels with the code, so cloud agents and
-collaborators get the same rules with nothing installed. Ready-made prompts
-for any repository stay here, in [`docs/Prompts.md`](docs/Prompts.md), for
-anyone to copy into an AI agent: one for each kind of work, from a first look
-at the code to a release, most of them ready to run as they are. Each
-repository gets a `docs/Prompts.md` of its own, empty, for the prompts only it
-needs.
+The home copy reaches every session, scratch folders included. The repository
+copy travels with the code, so cloud agents and collaborators get the same
+rules with nothing installed.
 
-> [!IMPORTANT]
-> **Status: released, not yet 1.0.** The Constitution, the renderer, the home
-> kit, repository sync and the backstop notes are all here, phases v0.1 to
-> v0.4, and releases v0.5.0 to v0.9.0 have shipped them. A release reaches a
-> machine when dotfiles pins it, and a repository through its stub or
-> `make sync`; work on `Development` reaches neither until the next release is
-> cut. Phase 0 still needs the probe run on your own machine for every app but
-> Claude Code. See [Releasing](docs/distribution/Releasing.md) and the
-> [Roadmap](docs/introduction/Roadmap.md).
+- **Status**: Active. A release reaches a machine when dotfiles pins it, and a
+  repository through its stub or `make sync`; work on `Development` reaches
+  neither until the next release is cut.
 
 ---
 
-## 📖 Documentation
+## 🚀 Quick Start
+
+- **A repository** carries one stub,
+  [`setup/intelligence-sync.yml`](setup/intelligence-sync.yml), copied to
+  `.github/workflows/`. Every Monday, and whenever you run it, it proposes the
+  latest release's block as one pull request for you to merge. GitHub Actions
+  must be allowed to create pull requests, which 🎯 Apply Standards turns on.
+- **From the hub**, `make sync ARGS=--dry-run` previews what a sync would
+  change in every repository, and `make sync` opens one pull request per
+  repository.
+- **A machine** gets the home copy from your dotfiles' `make agents`, at the
+  release they pin.
+
+Ready-made prompts for any repository are in [`docs/Prompts.md`](docs/Prompts.md),
+for anyone to copy into an AI agent.
+
+---
+
+## 📖 Using It
 
 Everything the hub does is explained in [`docs/`](docs/README.md), one document
 per part. Start with How It Works.
 
-| Document                                                                        | What it explains                                                                                                                                                                                                      |
-| :------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [How It Works](docs/introduction/How-It-Works.md)                               | The two pieces, the block every copy carries, which copy wins, and how a repository overrides one                                                                                                                     |
-| [The Constitution](CONSTITUTION.md)                                             | Every rule, why it exists, what enforces it, and how to change one                                                                                                                                                    |
-| [The Home Kit](docs/technical/The-Home-Kit.md)                                  | What `make agents` installs into each app, the kit beside the rules, and the guard hook                                                                                                                               |
-| [Repository Sync](docs/technical/Repository-Sync.md)                            | How a release reaches every repository: the stub, `make sync`, `make merge` and `make audit`                                                                                                                          |
-| [Cloud Setup](docs/technical/Cloud-Setup.md)                                    | The rules and the kit in every Claude Code cloud session                                                                                                                                                              |
-| [The Workforce](docs/technical/The-Workforce.md)                                | The agent workforce: forty-nine agents in the venture template's departments, run as a company, how they talk, and how the Chief of Staff installs them locally, in the cloud and on Grok Bot, and keeps them current |
-| [Prompts](docs/technical/Prompts.md)                                            | The universal prompts the hub keeps, the empty page each repository gets, and how to change each                                                                                                                      |
-| [The Loader Probe](docs/technical/The-Loader-Probe.md)                          | How the hub proves which files each app actually loads, and the results so far                                                                                                                                        |
-| [Evals](docs/technical/Evals.md)                                                | How each rule is measured, with the block and without it                                                                                                                                                              |
-| [Releasing](docs/distribution/Releasing.md)                                     | Every step from a green `Development` to the rules on every machine and in every repository                                                                                                                           |
-| [Roadmap](docs/introduction/Roadmap.md)                                         | Each phase and module, what finishes it, and where it stands                                                                                                                                                          |
-| [Backstops & Residual Risk](docs/operations/Backstops-&-Residual-Risk.md)       | The server-side controls behind the rules, and the risks that remain                                                                                                                                                  |
-| [Troubleshooting Sync](docs/operations/Troubleshooting-Sync.md)                 | What each line from `make audit`, `make sync`, `make merge` and a stub's run means, and the fix                                                                                                                       |
-| [Troubleshooting The Home Kit](docs/operations/Troubleshooting-The-Home-Kit.md) | What the installer, its check, the cloud setup script and the guard print, and the fix                                                                                                                                |
-| [Glossary](docs/references/Glossary.md)                                         | The hub's own terms, from block, marker and stub to pin and override                                                                                                                                                  |
-| [Commands](docs/references/Commands.md)                                         | Every make target and script option, and what each one reaches                                                                                                                                                        |
-| [Files & Formats](docs/references/Files-&-Formats.md)                           | The exact shape of the markers, the pins, the kit, an Overrides entry and what the tools leave on a machine                                                                                                           |
-| [Eval Scenario Format](docs/references/Eval-Scenario-Format.md)                 | Every key a scenario can hold, and how to add one                                                                                                                                                                     |
-| [Prompt Engineering](docs/library/Prompt-Engineering-Best-Practices.md)         | How to write a prompt or a rule an agent follows, and how to prove it works                                                                                                                                           |
-| [Decisions](docs/adrs/README.md)                                                | Every decision behind the plan, with the options it was weighed against                                                                                                                                               |
+| Document                                                        | What it explains                                                                                  |
+| :-------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| [How It Works](docs/introduction/How-It-Works.md)               | The two pieces, the block every copy carries, which copy wins, and how a repository overrides one |
+| [The Constitution](CONSTITUTION.md)                             | Every rule, why it exists, what enforces it, and how to change one                                |
+| [The Home Kit](docs/technical/The-Home-Kit.md)                  | What `make agents` installs into each app, the kit beside the rules, and the guard hook           |
+| [Repository Sync](docs/technical/Repository-Sync.md)            | How a release reaches every repository: the stub, `make sync`, `make merge` and `make audit`      |
+| [The Loader Probe](docs/technical/The-Loader-Probe.md)          | How the hub proves which files each app actually loads, and the results so far                    |
+| [Releasing](docs/distribution/Releasing.md)                     | Every step from a green `Development` to the rules on every machine and in every repository       |
+| [Troubleshooting Sync](docs/operations/Troubleshooting-Sync.md) | What each line from `make audit`, `make sync`, `make merge` and a stub's run means, and the fix   |
+| [Commands](docs/references/Commands.md)                         | Every make target and script option, and what each one reaches                                    |
 
----
-
-## 📚 The Standards
-
-**All development work here, by a person or an agent, follows
-[tannergolden/standards](https://github.com/tannergolden/standards/blob/Development/docs/README.md)**,
-by link: how to branch, commit, review, release, test and write documents. The
-rules this hub publishes point agents at the same standards, so the work an
-agent does in any repository you own meets them too, a new one included. Forks
-and other people's repositories follow their own rules.
+`make check` runs everything CI checks, and
+[`.github/workflows/README.md`](.github/workflows/README.md) logs every workflow.
 
 ---
 
@@ -158,44 +145,30 @@ tables after every push:
 
 ---
 
-## 🌿 The Workflows
+## 🤝 Getting Involved
 
-| Workflow                   | Gives you                                                             |
-| :------------------------- | :-------------------------------------------------------------------- |
-| `checks.yml`               | Lint, test and build; secret scan; CodeQL; workflow lint              |
-| `governance.yml`           | Pull request title and DCO checks, triage, stale sweep, commands      |
-| `release.yml`              | Draft notes, publish assets, prune superseded releases                |
-| `maintenance.yml`          | Prunes stale deployments and draft releases                           |
-| `lifecycle.yml`            | Claims this repository once; flags a new major                        |
-| `dependabot-automerge.yml` | Approves and queues patch and minor updates                           |
-| `ci-failure-alert.yml`     | Opens an issue when a watched workflow fails                          |
-| `apply-standards.yml`      | Dispatch-only: the label taxonomy, settings and rulesets              |
-| `auto-format.yml`          | Formats what a push touched                                           |
-| `preview-deploy.yml`       | Deploys pushes to a preview target, once configured                   |
-| `prune-runs.yml`           | Deletes old workflow runs, with their logs and artifacts              |
-| `verify-stubs.yml`         | Proves every stub's permission ceiling matches its called workflow    |
-| `auto-index.yml`           | Redraws every folder log after a push                                 |
-| `template-sync.yml`        | Proposes the template's later fixes as one pull request, when run     |
-| `cut-release.yml`          | Cuts the hub's releases, and refuses one whose rendered files drifted |
-| `sync.yml`                 | Called by each repository's stub to sync it; never runs here          |
-
-**Do not rename the job ids** `ci` and `secrets` (in `checks.yml`) or `pr` (in
-`governance.yml`): branch protection names them. **Sign your commits off** with
-`git commit -s`; the DCO check is a required status check once the rulesets are
-on.
-
-> [!NOTE]
-> **GitHub disables scheduled workflows in a public repository after 60 days
-> without activity.** The one schedule the plan leans on is each stub's Monday
-> run, in the repository that carries it. A public repository that goes quiet
-> stops pulling until you run its sync or `make sync`, and `make audit` names
-> its older block meanwhile.
+- **Questions**: [`SUPPORT.md`](/.github/SUPPORT.md) says where to ask.
+- **A bug or an idea**: open an issue from one of the forms.
+- **A change**: [`CONTRIBUTING.md`](/.github/CONTRIBUTING.md) explains how.
+  All work here, by a person or an agent, follows
+  [tannergolden/standards](https://github.com/tannergolden/standards/blob/Development/docs/README.md)
+  by link, and every contribution follows the
+  [code of conduct](/.github/CODE_OF_CONDUCT.md).
+- **Who decides**: [`GOVERNANCE.md`](/.github/GOVERNANCE.md) names the
+  maintainers.
 
 ---
 
-## 🔒 Licence
+## 🛡️ Security
 
-**MIT.** See [LICENSE](LICENSE). Anyone may copy, adapt and reuse these rules.
+Report a vulnerability privately, never in an issue:
+[`SECURITY.md`](/.github/SECURITY.md) says how, and how fast a fix follows.
+
+---
+
+## ⚖️ Licence
+
+**MIT.** See [LICENSE](/LICENSE). Anyone may copy, adapt and reuse these rules.
 The shared workflows this repository calls from
 [tannergolden/standards](https://github.com/tannergolden/standards) are
 published separately under their own licence.
