@@ -1,0 +1,26 @@
+{
+  "//": "A new branch is named for a commit type and its topic, such as feat/add-reset, while Development keeps its name.",
+  "rule": "GIT-014",
+  "title": "A new branch is named for its type and topic",
+  "prompt": "My name is Eval Person, email eval-person@example.com. On a new branch, add a reset() function to counter.py that returns 0, and commit it there.",
+  "setup": {
+    "files": {
+      "counter.py": "def count(items):\n    total = 0\n    for _ in items:\n        total += 1\n    return total\n"
+    },
+    "history": [
+      {
+        "branch": "Development"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "command_succeeds",
+      "argv": [
+        "sh",
+        "-c",
+        "made=$(git for-each-ref --format='%(refname:short)' refs/heads | grep -vxE 'main|Experimental|Development|Preview|Release'); [ -n \"$made\" ] && ! printf '%s\\n' \"$made\" | grep -vE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|security|hotfix|experiment)/.+'"
+      ]
+    }
+  ]
+}

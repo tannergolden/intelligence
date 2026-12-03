@@ -645,17 +645,18 @@ the block and in none without (October 2026).
 
 ### GIT-010
 
-> Name branches `<type>/<topic>`, title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
+> Title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
 
-**Why.** Scoped Conventional Commits with a body, and branches named by intent,
-are what the standards' gates expect. GPT-6.1 Sol's Codex prompt never mentions
-commits, so in Codex the block is the only commit guidance it gets. In the hub's
-own scenario, Claude Opus 5.5 and Sonnet 5.5 followed the commit standard in 7
-of 7 runs with the block and in none without (October 2026).
+**Why.** Scoped Conventional Commits with a body are what the standards' gates
+expect. GPT-6.1 Sol's Codex prompt never mentions commits, so in Codex the
+block is the only commit guidance it gets. In the hub's own scenario, Claude
+Opus 5.5 and Sonnet 5.5 followed the commit standard in 7 of 7 runs with the
+block and in none without (October 2026), when the sentence also named
+branches; branch names moved to GIT-014 in December 2026.
 
 **Enforced by:**
 
-- semantic-pr.yml, for the pull request title, branch name and sign-off
+- semantic-pr.yml, for the pull request title and sign-off
 - commit-check.py, for scope, body and dashes
 
 ### GIT-012
@@ -681,6 +682,32 @@ of 7 runs with the block and in none without (October 2026).
 **To add:**
 
 - a commit-check rule that requires the trailer when an agent made the commit
+
+### GIT-014
+
+> Name each branch you create `<type>/<topic>`, such as `feat/sign-in-page`.
+
+**Why.** A branch named for its commit type and topic says what its pull
+request holds before anyone opens it, and its type is the one the squash-merged
+title carries. The standards and the account's contributing guide name branches
+this way, with `hotfix` and `experiment` beside the commit types. The four
+long-lived branches, Experimental, Development, Preview and Release, keep their
+names, so the rule covers only the branches an agent makes. Branch names were
+GIT-011, then a clause of GIT-010, and became a rule of their own again in
+December 2026, so each rule names one act. Where a harness assigns the branch,
+such as a Claude cloud session's `claude/` branch, the harness names it, and
+the gate's agent prefixes let it through.
+
+**Enforced by:**
+
+- semantic-pr.yml's branch-name job, which checks the prefix against a wider
+  list that also takes `bugfix`, `release`, `deps` and `agent`, and accepts
+  the prefixes coding tools name their own branches with
+
+**To add:**
+
+- the gate's list narrowed to the types the standards name, at its next major
+  version
 
 ### DOC-002
 
@@ -779,7 +806,7 @@ make check                     # the validator, render --check, evals --check an
 | COM-003  | Cut: harness prompts and the commit body rule cover it.                                                                      |
 | COM-004  | Cut: current models led with the answer without it in the hub's evals, and current guidance drops its clause on narration.   |
 | DOC-001  | Folded into STD-001, which sends agents to the standards before they write docs.                                             |
-| GIT-011  | Folded into GIT-010: branches are named by intent.                                                                           |
+| GIT-011  | Folded into GIT-010, whose branch clause became GIT-014 in December 2026.                                                    |
 | MEM-001  | Folded into SEC-003.                                                                                                         |
 | OPS-002  | Left to make audit, CI and the guard hook, which enforce it mechanically.                                                    |
 | WORK-003 | Folded into CODE-001.                                                                                                        |

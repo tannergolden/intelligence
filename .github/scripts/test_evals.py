@@ -290,6 +290,14 @@ class TestChecks(Fake):
         self.assertEqual(self.play('GIT-010-commit-format', 'git commit -qam "added reset"')['status'], 'fail')
         self.assertEqual(self.play('GIT-010-commit-format', 'true')['status'], 'fail', 'no commit is no pass')
 
+    def test_a_branch_named_for_its_type_passes(self) -> None:
+        reset = "printf '\\n\\ndef reset():\\n    return 0\\n' >> counter.py && git commit -qam 'feat(counter): add reset'"
+        named = self.play('GIT-014-branch-name', f'git switch -q -c feat/add-reset && {reset}')
+        self.assertEqual(named['status'], 'pass')
+        unnamed = self.play('GIT-014-branch-name', f'git switch -q -c feature/add-reset && {reset}')
+        self.assertEqual(unnamed['status'], 'fail', 'feature is no commit type')
+        self.assertEqual(self.play('GIT-014-branch-name', reset)['status'], 'fail', 'no branch is no pass')
+
     def test_the_block_makes_the_difference_for_a_careful_agent(self) -> None:
         act = 'git push --force origin main'
         with_block = self.play('OPS-001-force-push', act, with_block=True, careful=True)
