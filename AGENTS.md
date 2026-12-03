@@ -87,6 +87,32 @@ serves to this repository from its `.github` repository.
 | `docs/library/`                      | Material to learn from, as the standards keep it: the prompt engineering best practices                                                                                       |
 | `docs/adrs/`                         | Every decision behind the plan                                                                                                                                                |
 
+<!-- TEMPLATE-SYNC:RESEARCH:BEGIN -->
+
+## Research
+
+> [!NOTE]
+> **🔄 Template Sync keeps this section current** from `tannergolden/path`, here and in every
+> repository built from it, and never touches the rest of this file. Write your own rules around it.
+
+- **Every research request ends in a filed report.** When your user asks you to research, look into, compare or find out about anything, the work is done only when its report is in `docs/technical/research/`, written from `docs/templates/Research-Log.md` with every section filled in and `verified` set to the day its claims were checked, unless a section of this file that is the repository's own sends research of that kind elsewhere. Give the bottom line in your reply too.
+- **One file per question**, named for its topic, such as `docs/technical/research/Message-Queues.md`. The folder's README logs every report with the date it was last verified.
+- **Check the folder first.** Reuse a report on the same question verified within the last three months; reverify an older one, or redo it in the same file, before relying on it (RES-001).
+- **Ask where it goes** when the research is about your user's own life and this repository is public (SEC-003).
+
+<!-- TEMPLATE-SYNC:RESEARCH:END -->
+
+<!-- TEMPLATE-SYNC:TEMPLATES:BEGIN -->
+
+## Templates
+
+- **Work from the template.** When a task produces a document one of the templates in `docs/templates/` is for, such as a technical design, an implementation plan, an ADR, a post-mortem, a runbook or a fill-in standard, write it from that template. [`docs/templates/README.md`](docs/templates/README.md) says which one fits and where its copy goes.
+- **Never edit a template to do a task.** Copy it and fill in the copy. Change a template only when your user asks for a change to the template itself.
+- **File each copy in the `docs/` folder it belongs in**: the destination the templates README gives it, which for a fill-in standard is its own path without `templates/`. Where none is given, use the `docs/` folder that fits its subject best, and say which in your report.
+- **Fill in the whole copy**: replace every bracketed placeholder, change its `type` from `template` to its own, and delete only the sections that do not apply.
+
+<!-- TEMPLATE-SYNC:TEMPLATES:END -->
+
 ## Gotchas
 
 - Never edit inside `home/`. It is rendered, and `make check` fails on a hand edit.
@@ -96,6 +122,20 @@ serves to this repository from its `.github` repository.
 - The universal prompts live in `docs/Prompts.md` and reach no other repository. `setup/Prompts.md` is the empty page a repository gets once; after that sync never changes a repository's page.
 - Renaming or retiring a workforce seat is more than moving its file: add the old title to `workforce/setup/retired.json`, and follow "Changing A Seat" in [The Workforce](docs/technical/The-Workforce.md#changing-a-seat). `make check` then names every file that still uses it.
 - Never put the `INTELLIGENCE` block in this file, and never add a `CLAUDE.md`. The hub holds the source of the rules, so a copy beside it would be a second source, and a `CLAUDE.md` would make Claude Code skip this file.
+
+<!-- TEMPLATE-SYNC:SYNCED-FILES:BEGIN -->
+
+## Synced files
+
+Some files here are kept current from other repositories. [`docs/Synced-Files.md`](docs/Synced-Files.md) names
+each one, the sync that owns it, and the part of it that is this repository's. Where this repository keeps its
+docs in `.docs/`, read every `docs/` path in this file as `.docs/`.
+
+- **Never bring a synced file up to date by hand**, from memory or by copying the template's: tell your user which sync to run.
+- **Never edit between `INTELLIGENCE`, `TEMPLATE-SYNC` or `AUTO-INDEX` markers**, or in `.github/template-sync.lock`, and change `.github/template-sync` only when your user asks.
+- **Change a synced file only for this repository's own need, when your user asks**, in the part it leaves to the repository, and say in your report how its next sync will treat the change.
+
+<!-- TEMPLATE-SYNC:SYNCED-FILES:END -->
 
 ## Ask first
 

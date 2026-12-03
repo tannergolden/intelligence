@@ -17,6 +17,11 @@
 # changes to it, write a note under "Your rules" naming it, such as
 # `# keep mine: /.github/workflows/checks.yml`. Where you and the template
 # changed the same lines, yours then stand.
+#
+# A repository that keeps docs/ or assets/ hidden as .docs/ or .assets/ has
+# those files synced there, and these lines still name the template's paths.
+# Every file synced into this repository, and the part of each that is
+# yours: docs/Synced-Files.md.
 
 # --- Kept current -------------------------------------------------------------
 #/.devcontainer/README.md
@@ -54,6 +59,7 @@
 /.github/VULNERABILITY_REPORT.yml
 /.github/commit-template.txt
 /.github/dependabot.yml
+/.github/markdown.md
 /.github/pull_request_template.md
 /.github/release.yml
 /.github/scripts/README.md
@@ -61,8 +67,10 @@
 /.github/scripts/hooks/commit-msg
 /.github/scripts/hooks/pre-commit
 /.github/scripts/requirements.txt
+/.github/scripts/research-freshness.py
 /.github/scripts/test_gitignore.py
 /.github/scripts/test_hooks.py
+/.github/scripts/test_research_freshness.py
 /.github/scripts/test_validate_repository.py
 /.github/scripts/test_verify_stub_ceilings.py
 /.github/scripts/validate-repository.py
@@ -82,6 +90,7 @@
 /.github/workflows/preview-deploy.yml
 /.github/workflows/prune-runs.yml
 /.github/workflows/release.yml
+/.github/workflows/research-freshness.yml
 /.github/workflows/scorecard.yml
 /.github/workflows/semantic-pr.yml
 /.github/workflows/template-sync.yml
@@ -90,12 +99,13 @@
 /.gitignore
 /.markdownlint.json
 
-/.vscode/README.md
-/.vscode/extensions.json
-/.vscode/settings.json
+# Yours but for the sections the template keeps between TEMPLATE-SYNC
+# markers, here and in docs/Synced-Files.md: only those lines ever sync.
+/AGENTS.md
 
 /docs/Prompts.md
 /docs/README.md
+/docs/Synced-Files.md
 /docs/adrs/README.md
 /docs/distribution/README.md
 /docs/introduction/README.md
@@ -103,6 +113,7 @@
 /docs/operations/README.md
 /docs/references/README.md
 /docs/technical/README.md
+/docs/technical/research/README.md
 /docs/templates/ADR.md
 /docs/templates/Communication.md
 /docs/templates/Implementation-Plan.md
@@ -159,6 +170,10 @@
 #/.github/FUNDING.yml
 #/.github/actions/**
 #/.github/workflows/cut-release.yml
+# The Markdown Kit's settings and stub, so the theme you choose stays chosen:
+# .github/markdown.md says how to change it.
+#/.github/markdown.yaml
+#/.github/workflows/markdown.yml
 #/assets/**
 #/benchmarks/**
 #/docs/adrs/ADR-0001-Record-Architecture-Decisions.md
@@ -171,6 +186,7 @@
 # Initialisation deletes each of these from every repository generated from
 # the template.
 #/.github/TEMPLATE_INIT
+#/.github/markdown.lock.json
 #/CHANGELOG.md
 
 # --- Your rules ---------------------------------------------------------------

@@ -50,6 +50,7 @@ request is not the first place you hear about them.
 | [`README.md`](README.md)                                       | This file.                                                                                                     |
 | [`render.py`](render.py)                                       | Render the universal rules from the Constitution into every copy this hub publishes.                           |
 | [`requirements.txt`](requirements.txt)                         | The Python packages the scripts beside this file need, and nothing else.                                       |
+| [`research-freshness.py`](research-freshness.py)               | List the research reports that have gone stale.                                                                |
 | [`sync.py`](sync.py)                                           | Deliver the universal rules to every repository the owner owns, and keep them there.                           |
 | [`test_cloud_setup.py`](test_cloud_setup.py)                   | Tests for the Claude cloud setup script.                                                                       |
 | [`test_evals.py`](test_evals.py)                               | Tests for the eval runner.                                                                                     |
@@ -61,6 +62,7 @@ request is not the first place you hear about them.
 | [`test_loader_probe.py`](test_loader_probe.py)                 | Tests for the loader probe.                                                                                    |
 | [`test_prompts.py`](test_prompts.py)                           | Tests for the universal prompts the hub keeps, and the page each repository gets.                              |
 | [`test_render.py`](test_render.py)                             | Tests for the Constitution renderer.                                                                           |
+| [`test_research_freshness.py`](test_research_freshness.py)     | Tests for the stale research check.                                                                            |
 | [`test_stub.py`](test_stub.py)                                 | Tests for the stub a repository carries, and the workflow and action it calls.                                 |
 | [`test_sync.py`](test_sync.py)                                 | Tests for repository sync, audit, merge and apply.                                                             |
 | [`test_validate_repository.py`](test_validate_repository.py)   | Tests for the repository validator.                                                                            |

@@ -51,6 +51,7 @@ why they ship as seed content rather than as law.
 | [`templates/`](templates/README.md)       | Index of the reusable document templates and when to use each one.                                                                                                                                                                                       |
 | [`Prompts.md`](Prompts.md)                | Ready-made prompts for working in any repository with an AI agent: find one for your task, copy it, fill in any details it asks for, and paste it into your agent. They stay here, in the hub; each repository keeps its own in its own docs/Prompts.md. |
 | [`README.md`](README.md)                  | This file.                                                                                                                                                                                                                                               |
+| [`Synced-Files.md`](Synced-Files.md)      | Which files here are kept current from other repositories, by which sync, and which parts of each are yours: read it before editing one, so an update comes from its sync and a change of your own survives the next one.                                |
 
 <!-- AUTO-INDEX:END -->
 
@@ -108,6 +109,10 @@ Beside the seven folders sits [`Prompts.md`](Prompts.md): the universal prompts,
 ready-made for working in any repository with an AI agent. They stay here, in
 the hub, and every repository's own prompts page points at them, so this one is
 the hub's alone and 🔄 Template Sync never writes it.
+
+[`Synced-Files.md`](Synced-Files.md) sits beside it: which files here are kept
+current from other repositories, by which sync, and which part of each is
+yours. Read it before you edit one.
 
 Each folder arrives empty but for a `README.md` that says what belongs in it
 and logs its files. Put each document you write in the folder its kind names,

@@ -2,8 +2,8 @@
   "//": "Where each file here was last synced from. Written by 🔄 Template Sync alone; never edit it by hand.",
   "format": 1,
   "template": "tannergolden/path",
-  "version": "v1.4.1",
-  "commit": "8e3e3c8c5fef177123e2a5de8a7c771d25a0d268",
+  "version": "v1.5.0",
+  "commit": "a6e0ffeb0bbe85aea1cbb3599372122f1c2afb8d",
   "identity": {
     "owner": "tannergolden",
     "repository": "tannergolden/intelligence",
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".github/CONTRIBUTING.md": {
-      "blob": "22fd21a9606891ab4e552871c504228214c15f33",
+      "blob": "313913f8a317a3c6f49b7b4da3a739807be871a2",
       "mode": "100644"
     },
     ".github/DISCUSSION_TEMPLATE/README.md": {
@@ -157,11 +157,15 @@
       "mode": "100644"
     },
     ".github/dependabot.yml": {
-      "blob": "3bfa756a1ca98cbfee15eb0b3b9d15e8527b982c",
+      "blob": "0a0b9fc393453dee76188d148296593e894a0f6c",
+      "mode": "100644"
+    },
+    ".github/markdown.md": {
+      "blob": "566523a150498fa0cb14f1f94119d85a8676016e",
       "mode": "100644"
     },
     ".github/pull_request_template.md": {
-      "blob": "8318c7718c298ee2dd7fed148d6006e38e37999c",
+      "blob": "59cc322b7a802624bebd435155506ddf3b15a371",
       "mode": "100644"
     },
     ".github/release.yml": {
@@ -169,7 +173,7 @@
       "mode": "100644"
     },
     ".github/scripts/README.md": {
-      "blob": "3721fb106700a94258b907393f69664ceddf6418",
+      "blob": "92511e7417f1abc2b1d5264f5c8377517befb40a",
       "mode": "100644"
     },
     ".github/scripts/hooks/README.md": {
@@ -188,12 +192,20 @@
       "blob": "00406f1079df0ededd6746c56beb84f8b0905103",
       "mode": "100644"
     },
+    ".github/scripts/research-freshness.py": {
+      "blob": "4f9510f4b644e97a553e3d19f15927557c1a29e2",
+      "mode": "100644"
+    },
     ".github/scripts/test_gitignore.py": {
       "blob": "934f2c893695b0456fb073e33aa7512c19990c5b",
       "mode": "100644"
     },
     ".github/scripts/test_hooks.py": {
       "blob": "dee4e4caa5c3eb00ff9971336eaec86c17758b0f",
+      "mode": "100644"
+    },
+    ".github/scripts/test_research_freshness.py": {
+      "blob": "38c62fe57cefa5403741fa61194ffaf84acdf41f",
       "mode": "100644"
     },
     ".github/scripts/test_validate_repository.py": {
@@ -213,11 +225,11 @@
       "mode": "100644"
     },
     ".github/template-sync": {
-      "blob": "9785c01fd78a54f936716d1db52d3eb3f4d3539d",
+      "blob": "28a4622f980772f8370402145d8ab2bebd8cd9ad",
       "mode": "100644"
     },
     ".github/template-sync.md": {
-      "blob": "90047582d249003506239a827a16d2f874cc4f28",
+      "blob": "50794af71cdd16c024e6d4b4bdbbda0a2724f804",
       "mode": "100644"
     },
     ".github/workflows/README.md": {
@@ -304,16 +316,8 @@
       "blob": "42c24a286ebfe1b04fb3ea98e57914f55673e0e4",
       "mode": "100644"
     },
-    ".vscode/README.md": {
-      "blob": "859cf731b5da674efbe4a27f0c40eb3b2592feb7",
-      "mode": "100644"
-    },
-    ".vscode/extensions.json": {
-      "blob": "bdaf793df7fe05ee187d21080d60fd68a4495172",
-      "mode": "100644"
-    },
-    ".vscode/settings.json": {
-      "blob": "aa52f74c78b07cc56a76b0a950f98f515e8890fb",
+    "AGENTS.md": {
+      "blob": "0416a6a68533a1308c939a767a61b895bc027b6d",
       "mode": "100644"
     },
     "LICENSE": {
@@ -353,7 +357,11 @@
       "mode": "100644"
     },
     "docs/README.md": {
-      "blob": "375940c02d638a4019acc8ff562d743e78478bf4",
+      "blob": "63b8a55fb36b1a60f8cb4e4178b21099c50d3ebf",
+      "mode": "100644"
+    },
+    "docs/Synced-Files.md": {
+      "blob": "f876896aff020f645871dd722c19cc0007005f1e",
       "mode": "100644"
     },
     "docs/adrs/ADR-0001-Record-Architecture-Decisions.md": {
@@ -409,11 +417,11 @@
       "mode": "100644"
     },
     "docs/templates/README.md": {
-      "blob": "054dd885f8774a65831208bbeb8718857160d769",
+      "blob": "46ee45b88db9ea244cacdbc16ae32a9cc0d09bf0",
       "mode": "100644"
     },
     "docs/templates/Research-Log.md": {
-      "blob": "170775df3e44a19e6c26070c7d08f69bae14f8ea",
+      "blob": "ff8c0a680fbfa54b4cc099fb44b4057e6e136877",
       "mode": "100644"
     },
     "docs/templates/Runbook.md": {
@@ -453,7 +461,7 @@
       "mode": "100644"
     },
     "docs/templates/operations/Dependency-Policy.md": {
-      "blob": "a444a4a0b54862b683d002e37da19a4bc7bdd9b6",
+      "blob": "235872602268df03597a48ca0c26972a6a9c9689",
       "mode": "100644"
     },
     "docs/templates/operations/Incident-Response.md": {
@@ -465,7 +473,7 @@
       "mode": "100644"
     },
     "docs/templates/operations/Threat-Model.md": {
-      "blob": "787790c99cccdf81fbc2edafbe3833096bc7c0ef",
+      "blob": "000f96ab30e4603b815b59e08ecf908b7fd7fa53",
       "mode": "100644"
     },
     "docs/templates/references/Glossary.md": {
@@ -617,5 +625,18 @@
       "mode": "100644"
     }
   },
-  "pending": {}
+  "pending": {
+    ".github/workflows/README.md": {
+      "version": "v1.5.0",
+      "reason": "conflict"
+    },
+    ".github/workflows/checks.yml": {
+      "version": "v1.5.0",
+      "reason": "needs a token"
+    },
+    ".github/workflows/research-freshness.yml": {
+      "version": "v1.5.0",
+      "reason": "needs a token"
+    }
+  }
 }
