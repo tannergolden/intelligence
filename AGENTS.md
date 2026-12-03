@@ -64,6 +64,7 @@ serves to this repository from its `.github` repository.
 - `install.py`, `loader-probe.py` and `kit/guard.py` run on the Python 3.9 that macOS ships, so none of them uses `match` or a runtime `X | Y`.
 - A rule is one ASCII sentence, quoted under its ID in `CONSTITUTION.md`, whose Article VI sets the format. IDs are `DOMAIN-NNN` and are never reused: its appendix lists the retired ones.
 - Every explanation lives in `docs/`. A folder's `README.md` says what the folder holds in a sentence or two, links the document that explains it, and logs its files.
+- A document one of the templates in `docs/templates/` is for, such as an ADR or a research report, starts as a copy of that template, filed where [its README](docs/templates/README.md) says and filled in whole. Never edit a template to do a task: 🔄 Template Sync keeps them current from `tannergolden/path`.
 
 ## Where things live
 
