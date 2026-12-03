@@ -1,4 +1,4 @@
-<!-- INTELLIGENCE:BEGIN sha256:7cae892cc18c0ab2270ac45b2aa37964b75a416145f59a7dd45e6379ae98a8a1 -->
+<!-- INTELLIGENCE:BEGIN sha256:54e302c38fa0108c91d783b0e7fa57ba0f24e3a9500000e21cb91381fcb0d068 -->
 
 ## Constitution
 
@@ -36,7 +36,7 @@
 
 - STD-001: Before you commit, branch, open a PR, write docs or tests, or add a dependency, read the matching file in this repository's `docs/` and in https://github.com/tannergolden/standards `docs/`, or say you could not.
 - GIT-010: Title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
-- GIT-012: Keep each PR to one intent, under 300 changed lines and at most 10 files, into `Development`.
+- GIT-012: Keep each PR to one goal, with a commit per task, into `Development`, and under 2,000 changed lines unless your user agrees.
 - GIT-013: Add `Co-Authored-By: <model> <vendor no-reply address>` above the sign-off on each commit an AI shaped.
 - GIT-014: Name each branch you create `<type>/<topic>`, such as `feat/sign-in-page`.
 - DOC-002: Never write an em dash (U+2014) in a file, commit or PR; use a comma, colon, parentheses or a spaced hyphen.

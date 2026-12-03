@@ -661,17 +661,31 @@ branches; branch names moved to GIT-014 in December 2026.
 
 ### GIT-012
 
-> Keep each PR to one intent, under 300 changed lines and at most 10 files, into `Development`.
+> Keep each PR to one goal, with a commit per task, into `Development`, and under 2,000 changed lines unless your user agrees.
 
-**Why.** The standards cap a pull request at one intent, under 300 changed lines and at most 10 files, into Development. In the hub's own scenario, Claude Opus 5.5 and Sonnet 5.5 opened the pull request into Development in 6 and 7 of 7 runs with the block, and in none without (October 2026).
+**Why.** People hand an agent several tasks toward one goal, so a pull request
+follows the goal and its commits follow the tasks: the reviewer weighs one
+change of direction and can still step through it a task at a time, before the
+squash merge lands it as one commit. The old cap of one
+intent, under 300 changed lines and at most 10 files, split goals that belonged
+together: of 45 recent agent sessions in the standards and the path template,
+15 went past it, and one passed 2,000 lines (December 2026). A one-line fix to
+every footer in the path template touched 100 files, so there is no cap on
+files. The standards' Pull Requests guide counts changed lines without
+lockfiles, generated files or data. Past 2,000, the user decides whether the
+goal splits into stacked pull requests or is reviewed whole. In the hub's own
+scenario, with the rule's earlier wording, Claude Opus 5.5 and Sonnet 5.5
+opened the pull request into Development in 6 and 7 of 7 runs with the block,
+and in none without (October 2026).
 
 **Enforced by:**
 
-- size labels in governance.yml, which label but do not block
+- size labels in governance.yml, which label but do not block:
+  `size: extra large` past 2,000 changed lines, lockfiles aside
 
 **To add:**
 
-- a size check that fails above 300 lines or 10 files
+- a size check that fails above 2,000 changed lines unless the owner allows it
 
 ### GIT-013
 
