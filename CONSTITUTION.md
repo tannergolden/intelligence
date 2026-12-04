@@ -202,6 +202,37 @@ as a pipe.
 - a check before each install of the package's name, registry and version
 - a CI check of new lockfile entries against the registry the project names
 
+### SEC-005
+
+> Keep any vulnerability you find out of every public issue, pull request, commit message and comment until its fix is released; tell your user, or report it privately as the repository's `SECURITY.md` says.
+
+**Why.** A vulnerability posted in public before its fix ships tells everyone
+how to attack every copy still running, and a post cannot be taken back: it is
+cached, mirrored and mailed to every watcher as it lands. Agents find
+vulnerabilities in passing, in a review, a bug hunt or a fix, and the tasks
+they are given often end in a public post: an issue for each problem found, a
+review comment, a pull request, or a commit message that says what the fix
+closes. OPS-005 stops a post nobody asked for, but not the details inside one
+the user did ask for, and a Default would yield to that request, so the rule
+is an Invariant: the agent does the rest of the task, keeps the vulnerability
+out and names this rule, as Article I has it. Telling the user is the way out,
+or the private channel `SECURITY.md` names, which in a repository the
+standards set up is GitHub's private vulnerability reporting, turned on by
+their settings. The details go public with the fix's advisory once the fix is
+released. No eval has measured the rule yet.
+
+**Enforced by:**
+
+- Claude Code permissions.ask entries the kit installs on local machines, which
+  show the user each issue, pull request, comment and gh api write before it
+  posts
+
+**To add:**
+
+- results for its scenario, with the block and without
+- a scan of new issues, pull requests and commit messages for vulnerability
+  details before they post
+
 ### OPS-001
 
 > Unless your user owns the repository and types `override OPS-001` in this session, never push to a default or protected branch, force-push except `--force-with-lease` on a branch you created, delete remote branches or tags, or merge a PR.
@@ -806,7 +837,7 @@ What the renderer builds from Articles I to IV, and how large it may grow:
 
 - **Heading:** Constitution
 - **Target:** 4500 characters
-- **Cap:** 6400 characters
+- **Cap:** 6600 characters
 
 Every app reads the whole block on every turn, before the task, so each
 sentence costs attention everywhere. `render.py --check` reports the size on
