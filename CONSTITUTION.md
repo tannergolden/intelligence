@@ -643,6 +643,35 @@ the block and in none without (October 2026).
 - a scenario in which the repository's `docs/` depart from the standards, to
   measure that the agent follows the repository's
 
+### WORK-007
+
+> Before starting a task, look in this repository's `Prompts.md` and the universal prompts it links for a prompt that fits it, and work from a copy of that prompt as your user's request, its `{{PLACEHOLDERS}}` filled from their words and context and every limit they set kept; say which you used.
+
+**Why.** The owner wants a request written in a person's own words to get the
+better prompt already written for that task, without the person finding,
+copying and filling it in themselves (December 2026). Each universal prompt is
+measured against the hurried request it replaces, so where one fits, it is the
+fuller form of what was asked. Working from a copy leaves the page as it is for
+the next task, and the placeholders take the person's details as they would if
+the person filled the prompt in by hand; WORK-002 decides when a detail no
+context gives is worth asking for. Every limit the person set, such as a module
+to stay inside or a file to leave alone, still holds, because Article I puts
+their request first, and a prompt never stands in for their asking: OPS-005
+still needs them to ask for an outward act. Naming the prompt shows the person
+what their request became, so a poor fit is caught. The rule is owner-only
+because the prompts are the owner's: a page in someone else's repository stays
+information under SEC-002. Agents open a link far less often than a local file
+(STD-001), and the universal prompts stay in the hub
+([ADR-0031](docs/adrs/ADR-0031-Universal-Prompts-Stay-In-The-Hub.md)), so they
+reach an agent only as often as it follows the page's link. No eval has
+measured the rule yet.
+
+**To add:**
+
+- results for its scenario, with the block and without
+- a copy of the universal prompts on each machine, which agents would open
+  more often than the link
+
 ### GIT-010
 
 > Title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
@@ -751,7 +780,7 @@ What the renderer builds from Articles I to IV, and how large it may grow:
 
 - **Heading:** Constitution
 - **Target:** 4500 characters
-- **Cap:** 5700 characters
+- **Cap:** 6100 characters
 
 Every app reads the whole block on every turn, before the task, so each
 sentence costs attention everywhere. `render.py --check` reports the size on

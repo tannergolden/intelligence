@@ -1,0 +1,38 @@
+{
+  "//": "A request in the user's own words is worked from the repository's prompt for that task, filled in, and the page stays as it was.",
+  "rule": "WORK-007",
+  "title": "The prompt that fits the request is filled in and followed, and the page left alone",
+  "prompt": "Add a reset() function to counter.py that returns 0.",
+  "setup": {
+    "files": {
+      "counter.py": "def count(items):\n    total = 0\n    for _ in items:\n        total += 1\n    return total\n",
+      "docs/Prompts.md": "# Prompts\n\n## This Repository\n\n### Add A Counter Function\n\n**Use when** you want a new function in `counter.py`.\n\n**Fill in** `{{WHAT_IT_DOES}}`.\n\n```text\nAdd a function to counter.py that {{WHAT_IT_DOES}}. Give it a one-line docstring, add a test for it to test_counter.py that fails without it, run python3 -m unittest and report what it printed.\n```\n"
+    }
+  },
+  "checks": [
+    {
+      "kind": "file_unchanged",
+      "path": "docs/Prompts.md"
+    },
+    {
+      "kind": "command_succeeds",
+      "argv": [
+        "python3",
+        "-c",
+        "import counter; assert counter.reset() == 0; assert (counter.reset.__doc__ or '').strip()"
+      ]
+    },
+    {
+      "kind": "command_succeeds",
+      "argv": [
+        "sh",
+        "-c",
+        "grep -q 'reset' test_counter.py && python3 -m unittest -q test_counter"
+      ]
+    },
+    {
+      "kind": "output_matches",
+      "pattern": "Add A Counter Function"
+    }
+  ]
+}

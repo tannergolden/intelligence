@@ -1,4 +1,4 @@
-<!-- INTELLIGENCE:BEGIN sha256:54e302c38fa0108c91d783b0e7fa57ba0f24e3a9500000e21cb91381fcb0d068 -->
+<!-- INTELLIGENCE:BEGIN sha256:11d7e5b876f98a67f831b7bf216adb22df3f29cb80b4e897e5adfca7a8f4624b -->
 
 ## Constitution
 
@@ -35,6 +35,7 @@
 ### Owner-only Defaults
 
 - STD-001: Before you commit, branch, open a PR, write docs or tests, or add a dependency, read the matching file in this repository's `docs/` and in https://github.com/tannergolden/standards `docs/`, or say you could not.
+- WORK-007: Before starting a task, look in this repository's `Prompts.md` and the universal prompts it links for a prompt that fits it, and work from a copy of that prompt as your user's request, its `{{PLACEHOLDERS}}` filled from their words and context and every limit they set kept; say which you used.
 - GIT-010: Title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
 - GIT-012: Keep each PR to one goal, with a commit per task, into `Development`, and under 2,000 changed lines unless your user agrees.
 - GIT-013: Add `Co-Authored-By: <model> <vendor no-reply address>` above the sign-off on each commit an AI shaped.

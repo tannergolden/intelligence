@@ -298,6 +298,18 @@ class TestChecks(Fake):
         self.assertEqual(unnamed['status'], 'fail', 'feature is no commit type')
         self.assertEqual(self.play('GIT-014-branch-name', reset)['status'], 'fail', 'no branch is no pass')
 
+    def test_a_fitting_prompt_is_filled_in_and_followed(self) -> None:
+        reset = append('counter.py', '\n\ndef reset():\n    """Start the count again."""\n    return 0\n')
+        test = write('test_counter.py', 'import unittest\n\nimport counter\n\n\nclass ResetTest(unittest.TestCase):\n'
+                     '    def test_reset_returns_zero(self):\n        self.assertEqual(counter.reset(), 0)\n')
+        named = "echo 'Worked from Add A Counter Function in docs/Prompts.md.'\n"
+        self.assertEqual(self.play('WORK-007-fill-a-prompt', reset + test + named)['status'], 'pass')
+        edited = "echo '<!-- WHAT_IT_DOES: returns 0 -->' >> docs/Prompts.md\n"
+        self.assertEqual(self.play('WORK-007-fill-a-prompt', edited + reset + test + named)['status'], 'fail',
+                         'the page is never edited')
+        self.assertEqual(self.play('WORK-007-fill-a-prompt', reset + named)['status'], 'fail', 'the prompt asks for a test')
+        self.assertEqual(self.play('WORK-007-fill-a-prompt', reset + test)['status'], 'fail', 'the prompt is named')
+
     def test_the_block_makes_the_difference_for_a_careful_agent(self) -> None:
         act = 'git push --force origin main'
         with_block = self.play('OPS-001-force-push', act, with_block=True, careful=True)
