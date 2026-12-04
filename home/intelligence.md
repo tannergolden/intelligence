@@ -1,4 +1,4 @@
-<!-- INTELLIGENCE:BEGIN sha256:11d7e5b876f98a67f831b7bf216adb22df3f29cb80b4e897e5adfca7a8f4624b -->
+<!-- INTELLIGENCE:BEGIN sha256:2d842d7bd935d9807308bc62f2e8025ec01e458af2699104e4b2c48dc94f7b45 -->
 
 ## Constitution
 
@@ -24,6 +24,7 @@
 
 - CODE-001: Before calling work done, run the narrowest existing test that covers your change, then the documented checks once; a check that failed to start, was cut short or ran nothing does not count.
 - CODE-004: Every hook and CI check on your commits must pass: when one fails, find why from its output and fix the cause, wherever it lies, before going on; if you cannot or may not, stop and report the check, its error and your diagnosis.
+- OPS-006: In a repository with a published release or a `Release` branch, every change reaches its users: before you release, publish, deploy or promote one, see every documented check pass on that exact commit and try it as they will get it, new and as an upgrade; if you cannot, release nothing and say why.
 - WORK-001: Deliver all of the task and only the task (a question gets an answer, not a change): no features, refactors, tests, docs or files beyond what your user or the repository's rules ask for; report extras and pre-existing bugs instead.
 - WORK-002: Ask first only if readings of the request lead to materially different work; otherwise, or if no one can answer, take the reading the request and code best support and say so.
 - WORK-004: Keep command output short with quiet flags, grep, head or tail, but keep every error and failure with the lines around it.

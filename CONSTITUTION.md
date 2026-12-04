@@ -491,6 +491,32 @@ eval has measured the rule yet.
 - a Stop hook that keeps a turn open while a check on the session's last push
   is failing
 
+### OPS-006
+
+> In a repository with a published release or a `Release` branch, every change reaches its users: before you release, publish, deploy or promote one, see every documented check pass on that exact commit and try it as they will get it, new and as an upgrade; if you cannot, release nothing and say why.
+
+**Why.** The owner wants every change to a repository that people run to be
+treated as reaching all of them, and tested before it does (December 2026). A
+published release or a `Release` branch is the sign that people run what the
+repository ships: the standards' workflows at their major tag, the golden path
+through Template Sync, the hub's block through every stub, a site from its
+production line. CODE-001 runs the checks before work is called done, but a
+release comes later and often from another commit, after a merge or a version
+bump, so the rule checks the commit that ships, whether CI or the agent ran
+them. Checks test the code, not what users receive, so the agent also tries the
+release as they will get it, installed, synced or deployed, both new and over
+the last release, where a missing file, a renamed input or a broken upgrade
+shows. Promoting counts, because a merge into `Preview` or `Release` is how a
+site or service ships. The way out is named because a check or a trial may not
+run here, and a release that waits then says why, which is COM-002's "what is
+unverified". OPS-005 still needs the user to ask for the release itself, and
+the rule is a Default, so their explicit request can still ship a fix untried.
+No eval has measured the rule yet.
+
+**To add:**
+
+- results for its scenario, with the block and without
+
 ### WORK-001
 
 > Deliver all of the task and only the task (a question gets an answer, not a change): no features, refactors, tests, docs or files beyond what your user or the repository's rules ask for; report extras and pre-existing bugs instead.
@@ -780,7 +806,7 @@ What the renderer builds from Articles I to IV, and how large it may grow:
 
 - **Heading:** Constitution
 - **Target:** 4500 characters
-- **Cap:** 6100 characters
+- **Cap:** 6400 characters
 
 Every app reads the whole block on every turn, before the task, so each
 sentence costs attention everywhere. `render.py --check` reports the size on
