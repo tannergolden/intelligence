@@ -56,6 +56,13 @@ session from starting, so every failure prints a notice instead.
    Setup script. New sessions run it.
 3. After each new release, print it again and replace the old one.
 
+**Sharing the field with the toolchain?** When the same environment also
+installs [tannergolden/environment](https://github.com/tannergolden/environment)'s
+toolchain, print both there as one paste instead, with
+`make cloud-setup VERSION=vX.Y.Z INTELLIGENCE=vX.Y.Z`. It runs this hub's
+renderer on the tag you name and puts this script last, since its last line
+exits.
+
 The copy in the hub keeps placeholders where the pins go, and refuses to
 install anything until they are filled.
 
