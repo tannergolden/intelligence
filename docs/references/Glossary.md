@@ -38,7 +38,7 @@ automation terms shared by every repository are in the standards'
 | **Default**            | A rule that holds until the user's explicit request for the task, the repository's Overrides entry for its ID, or a more specific source on Article I's ladder says otherwise                         |
 | **Owner-only Default** | A Default that holds only in repositories the user owns or whose `AGENTS.md` carries the rules, a repository with no remote yet included, and never in a fork                                         |
 | **Precedence**         | The two lines from the Constitution's Article I that open every copy of the block, ranking the copies, the request, Overrides, docs and Defaults. [How It Works](../introduction/How-It-Works.md)     |
-| **Overrides entry**    | One line under the `## Overrides` heading of a repository's `AGENTS.md`, such as `- WORK-002: we ask more`, that changes one Default for that repository. One naming an Invariant changes nothing     |
+| **Overrides entry**    | One line under the `## Overrides` heading of a repository's `AGENTS.md`, such as `- WORK-002: we ask less`, that changes one Default for that repository. One naming an Invariant changes nothing     |
 | **Enforcer**           | What stops a behaviour outside the prompt: a ruleset, a required check, a sandbox or the guard. The Constitution lists each rule's under **Enforced by:** and **To add:**                             |
 | **Backstop**           | An enforcer on GitHub's side, such as a ruleset or push protection. [Backstops & Residual Risk](../operations/Backstops-&-Residual-Risk.md)                                                           |
 

@@ -217,7 +217,7 @@ It works when:
 </context>
 
 <task>
-Build it, with tests, following the closest existing feature as a pattern. Read the code around it first. If readings of the request lead to materially different work, ask me which I mean; otherwise take the reading the request and code best support, and say so.
+Build it, with tests, following the closest existing feature as a pattern. Read the code around it first.
 </task>
 
 <constraints>

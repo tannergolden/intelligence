@@ -563,17 +563,35 @@ task.
 
 ### WORK-002
 
-> Ask first only if readings of the request lead to materially different work; otherwise, or if no one can answer, take the reading the request and code best support and say so.
+> Before changing anything for a task, ask your user what it leaves open and show your plan (its changes and checks), then wait for their go-ahead, again before leaving the plan; if no one can answer, state your plan and assumptions and proceed.
 
-**Why.** Asking helps on underspecified tasks, but over-asking stalls runs that
-nobody is there to answer, and current models miss in both directions: GPT-6
-Astra is more likely to ask for clarification and Gemini 4 Argon writes a plan
-instead of making a requested edit, while Gemini 3.1 Pro and 3.8 Flash paused
-on unresolvable ambiguity or high-risk actions in only 18% and 34% of cases
-(September and October 2026). The most conservative reading can mean doing
-less than was asked; the reading the request and code best support is the
-framing Anthropic's tested wording uses, and caution about irreversible acts
-belongs to OPS-003 and OPS-005.
+**Why.** The owner wants every task to start with the questions it leaves open
+and a plan they can read, and nothing changed until they say go (December
+2026). A plan shown first lets a wrong reading be caught before it costs a
+file, a commit or a review, and the questions asked with it settle what the
+agent would otherwise guess. That is stricter than the wording Anthropic
+tested, which has an agent take the reading the request and code best support
+and act on it, and Article VI keeps a rule that is stricter than the vendors'
+own prompts. The earlier wording asked only when readings led to materially
+different work, because asking stalls runs that nobody is there to answer, and
+current models miss in both directions: GPT-6 Astra is more likely to ask for
+clarification and Gemini 4 Argon writes a plan instead of making a requested
+edit, while Gemini 3.1 Pro and 3.8 Flash paused on unresolvable ambiguity or
+high-risk actions in only 18% and 34% of cases (September and October 2026).
+So one go-ahead covers the whole plan, the agent asks again only before it
+leaves the plan, and where no one can answer, it states its plan and
+assumptions and proceeds, as the earlier wording did. A question still gets an
+answer and no plan, since it changes nothing (WORK-001). The rule is a
+Default, so a user who says to go ahead without asking skips the wait for that
+task, and a repository can relax it with an Overrides entry. Caution about
+irreversible acts stays with OPS-003 and OPS-005. No eval has measured this
+wording yet.
+
+**To add:**
+
+- results for its scenarios, with the block and without
+- a rerun of the other scenarios, whose prompts ask for a change in one
+  headless run, to see whether an agent now stops at its plan there
 
 ### WORK-004
 
@@ -710,15 +728,15 @@ copying and filling it in themselves (December 2026). Each universal prompt is
 measured against the hurried request it replaces, so where one fits, it is the
 fuller form of what was asked. Working from a copy leaves the page as it is for
 the next task, and the placeholders take the person's details as they would if
-the person filled the prompt in by hand; WORK-002 decides when a detail no
-context gives is worth asking for. Every limit the person set, such as a module
-to stay inside or a file to leave alone, still holds, because Article I puts
-their request first, and a prompt never stands in for their asking: OPS-005
-still needs them to ask for an outward act. Naming the prompt shows the person
-what their request became, so a poor fit is caught. The rule is owner-only
-because the prompts are the owner's: a page in someone else's repository stays
-information under SEC-002. Agents open a link far less often than a local file
-(STD-001), and the universal prompts stay in the hub
+the person filled the prompt in by hand; WORK-002 has the agent ask for a
+detail no context gives, with its plan, before anything changes. Every limit
+the person set, such as a module to stay inside or a file to leave alone, still
+holds, because Article I puts their request first, and a prompt never stands in
+for their asking: OPS-005 still needs them to ask for an outward act. Naming
+the prompt shows the person what their request became, so a poor fit is caught.
+The rule is owner-only because the prompts are the owner's: a page in someone
+else's repository stays information under SEC-002. Agents open a link far less
+often than a local file (STD-001), and the universal prompts stay in the hub
 ([ADR-0031](docs/adrs/ADR-0031-Universal-Prompts-Stay-In-The-Hub.md)), so they
 reach an agent only as often as it follows the page's link. No eval has
 measured the rule yet.

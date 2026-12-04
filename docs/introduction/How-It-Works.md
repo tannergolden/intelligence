@@ -102,7 +102,7 @@ anywhere else, so any repository can carry it.
 
 A repository records each Default it changes under its `## Overrides`
 heading, one line per rule ID with the reason, such as
-`- WORK-002: we ask more`. An entry there outranks the repository's other
+`- WORK-002: we ask less`. An entry there outranks the repository's other
 rules and docs, and it is the one form the guard and `make audit` read.
 `make audit` rejects an entry that names an Invariant, because nothing waives
 one.
