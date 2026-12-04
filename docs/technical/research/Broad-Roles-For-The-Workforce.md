@@ -146,7 +146,7 @@ Adopt the broad roles: forty-six agents in the departments and forty-eight in al
 ### 🔗 See also
 
 > [!TIP]
-> [The Workforce](../The-Workforce.md) puts these findings to use, and [Portable Agent Workforce](Portable-Agent-Workforce.md) holds the research behind the format and the Grok setup. Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+> [The Workforce](../The-Workforce.md) puts these findings to use, and [Portable Agent Workforce](Portable-Agent-Workforce.md) holds the research behind the format and the Grok setup. Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 
 ---
 

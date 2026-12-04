@@ -23,7 +23,7 @@ _One meaning per word, in every document._
 These are the hub's own terms, grouped by the part of the hub they belong to,
 most with a link to the document that explains them. Engineering, git and
 automation terms shared by every repository are in the standards'
-[Glossary](https://github.com/tannergolden/standards/blob/Development/docs/references/Glossary.md).
+[Glossary](https://github.com/tannergolden/standards/blob/v1/docs/references/Glossary.md).
 
 ---
 
@@ -125,7 +125,7 @@ automation terms shared by every repository are in the standards'
 
 - [How It Works](../introduction/How-It-Works.md): how these pieces fit together
 - [Commands](Commands.md): every command these terms turn up in
-- [Glossary](https://github.com/tannergolden/standards/blob/Development/docs/references/Glossary.md): the terms every repository on the standards shares
+- [Glossary](https://github.com/tannergolden/standards/blob/v1/docs/references/Glossary.md): the terms every repository on the standards shares
 
 ---
 

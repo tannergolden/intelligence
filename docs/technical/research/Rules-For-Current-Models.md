@@ -172,7 +172,7 @@ Append a reverification entry in this shape:
 ### 🔗 See also
 
 > [!TIP]
-> Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). The rules this report shaped: [`CONSTITUTION.md`](../../../CONSTITUTION.md); how they reach each app: [The Home Kit](../The-Home-Kit.md); how they are measured: [Evals](../Evals.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+> Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). The rules this report shaped: [`CONSTITUTION.md`](../../../CONSTITUTION.md); how they reach each app: [The Home Kit](../The-Home-Kit.md); how they are measured: [Evals](../Evals.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 
 ---
 

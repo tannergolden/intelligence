@@ -184,7 +184,7 @@ Append a reverification entry in this shape:
 ### 🔗 See also
 
 > [!TIP]
-> Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). The prompts this report shaped, and how they are checked and measured: [Prompts](../Prompts.md) and [Evals](../Evals.md). The research on how a good prompt is written: [Prompt Engineering](Prompt-Engineering.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+> Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). The prompts this report shaped, and how they are checked and measured: [Prompts](../Prompts.md) and [Evals](../Evals.md). The research on how a good prompt is written: [Prompt Engineering](Prompt-Engineering.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 
 ---
 

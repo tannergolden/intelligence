@@ -132,15 +132,15 @@ This hub follows the same standards: a `feat/` branch, scoped commits, records m
 
 ## 🔗 Traceability & Links
 
-- [Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md)
-- [Conventional Commits](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Conventional-Commits.md): who a commit is by, and its trailers
+- [Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md)
+- [Conventional Commits](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Conventional-Commits.md): who a commit is by, and its trailers
 - [ADR-0004](ADR-0004-Precedence-Overrides-&-Hash-Marker.md): the precedence text, and where owner-only Defaults reach
 - [ADR-0008](ADR-0008-Names-Without-Prefixes.md): the rule IDs this record names
 
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

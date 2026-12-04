@@ -85,7 +85,7 @@ interactively, and review what it pushes before you merge it.
 
 - [The Constitution](../../CONSTITUTION.md): every rule, with what enforces it today and what is still to add
 - [ADR-0011](../adrs/ADR-0011-The-Universal-Rule-Set.md): why the rule set looks the way it does
-- [Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md)
+- [Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md)
 
 ---
 

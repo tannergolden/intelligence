@@ -11,7 +11,7 @@ You change files, so you work in repositories: a venture's code, its website, th
 ## Where The Standards Are
 
 1. **The repository's own rules, first.** Its root `AGENTS.md`: the universal rules between its `INTELLIGENCE` markers, synced from tannergolden/intelligence, then the repository's own rules and their Overrides. Then its `README.md`, its `.github/CONTRIBUTING.md`, its pull request template and its `docs/`.
-2. **The engineering standards.** The repository tannergolden/standards on GitHub, every guide indexed in its [`docs/README.md`](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+2. **The engineering standards.** The repository tannergolden/standards on GitHub, every guide indexed in its [`docs/README.md`](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 3. **Which wins.** The owner's explicit request for the task, then the repository's Overrides entry for that rule, its own rules, its `docs/`, the standards' `docs/`, then its copy of the universal rules. An Invariant in the universal rules yields to nothing.
 
 ## Read Before You Act

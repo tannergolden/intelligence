@@ -257,7 +257,7 @@ Keep each agent as one Markdown file with flat, quoted frontmatter: `name` as th
 ### 🔗 See also
 
 > [!TIP]
-> [The Workforce](../The-Workforce.md) puts these findings to use. Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+> [The Workforce](../The-Workforce.md) puts these findings to use. Durable decisions graduate to the [🧭 ADR index](../../adrs/README.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 
 ---
 

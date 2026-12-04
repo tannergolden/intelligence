@@ -38,7 +38,7 @@ _The template's shape, and no consumer broken on the way._
 
 ## 🎯 Context & Problem Statement
 
-The hub was generated from tannergolden/repo, whose root holds only its scaffold: a repository's own composite actions live in `.github/actions/` and its scripts in `.github/scripts/`. The standards' [Repository Hygiene](https://github.com/tannergolden/standards/blob/Development/docs/operations/Repository-Hygiene.md) makes that the rule: every helper lives in `.github/scripts/`, whoever runs it.
+The hub was generated from tannergolden/repo, whose root holds only its scaffold: a repository's own composite actions live in `.github/actions/` and its scripts in `.github/scripts/`. The standards' [Repository Hygiene](https://github.com/tannergolden/standards/blob/v1/docs/operations/Repository-Hygiene.md) makes that the rule: every helper lives in `.github/scripts/`, whoever runs it.
 
 The hub grew seven folders beside the template's. Its scripts and their tests sat in four places, `scripts/`, `probe/`, `setup/` and `evals/`, with `make test` running five test suites. The kit's sources sat in three, `scripts/guard.py`, `skills/` and `subagents/`. And a machine downloaded the installer from `scripts/`, beside everything else it downloads from `home/`.
 
@@ -125,7 +125,7 @@ Option 2 leaves the kit's sources in three places and ties the installer's publi
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 
