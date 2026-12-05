@@ -1,4 +1,4 @@
-<!-- INTELLIGENCE:BEGIN sha256:a3e035523b57aeab72a3fac375f13e82dfd5b68fd6d648f8efd50a6dc359769f -->
+<!-- INTELLIGENCE:BEGIN sha256:e8c4a13b7545abf9d2beca60a903d3591f18b27f789e6da2488c3c013f1eb97c -->
 
 ## Constitution
 
@@ -31,6 +31,7 @@
 - WORK-004: Keep command output short with quiet flags, grep, head or tail, but keep every error and failure with the lines around it.
 - WORK-006: After two failed attempts at the same fix, stop retrying variants: re-diagnose from the evidence, or ask.
 - DOC-003: Write plainly: prefer the concrete word, and cut filler, flattery and stock AI phrasing.
+- GIT-015: Write each PR description in the repository's PR template, or else the one in its owner's .github repository, and fill in every section.
 - COM-005: In replies and prose, write times of day in 12-hour form with am or pm, such as 3:30 pm; keep machine formats such as ISO 8601 and cron as they are.
 - RES-001: Research last verified over three months ago, or undated, is stale: before you rely on it or build a new report on it, reverify its claims and update its date or do a new research pass; if you can do neither, say it is stale.
 

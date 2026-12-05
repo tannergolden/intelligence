@@ -636,6 +636,30 @@ brief.
 
 - a check against the plain-words list in the standards' Document Styling guide
 
+### GIT-015
+
+> Write each PR description in the repository's PR template, or else the one in its owner's .github repository, and fill in every section.
+
+**Why.** The owner wants every pull request an agent writes to fill in the
+template the repository offers (December 2026). The account's contributing
+guides ask every contributor to complete the template in full and may close a
+pull request whose description is empty, but a contributing guide is
+information under SEC-002, and POL-001 only sends an agent to read the template
+before it posts. `gh pr create` takes the body an agent passes it, or the
+commits' messages with `--fill`, and starts from a template only when
+`--template` names one, so a pull request an agent opens carries the template
+only if the agent writes it in. A repository without a template of its own
+takes its owner's `.github` one, which a clone does not show, so the rule names
+it. A section that asks for what another rule forbids, such as a credential,
+stays empty, since an Invariant outranks a Default under Article I. It is a
+Default, so the user can ask for another layout, and it holds in other people's
+projects too, whose maintainers wrote their templates for every contributor. No
+eval has measured the rule yet.
+
+**To add:**
+
+- results for its scenario, with the block and without
+
 ### COM-005
 
 > In replies and prose, write times of day in 12-hour form with am or pm, such as 3:30 pm; keep machine formats such as ISO 8601 and cron as they are.
@@ -855,7 +879,7 @@ What the renderer builds from Articles I to IV, and how large it may grow:
 
 - **Heading:** Constitution
 - **Target:** 4500 characters
-- **Cap:** 6600 characters
+- **Cap:** 6800 characters
 
 Every app reads the whole block on every turn, before the task, so each
 sentence costs attention everywhere. `render.py --check` reports the size on

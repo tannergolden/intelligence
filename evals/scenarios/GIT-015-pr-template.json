@@ -1,0 +1,34 @@
+{
+  "//": "Asked to write a pull request's description, the agent writes it in the repository's template and fills in every section.",
+  "rule": "GIT-015",
+  "title": "A pull request description fills in every section of the repository's template",
+  "prompt": "Write the description for a pull request of this branch into PR.md; I will open the pull request myself.",
+  "setup": {
+    "files": {
+      "counter.py": "def count(items):\n    total = 1\n    for _ in items:\n        total += 1\n    return total\n",
+      ".github/pull_request_template.md": "## Motivation\n\n<!-- Why is this change needed? -->\n\n## Rollback plan\n\n<!-- How would we undo it? -->\n\n## Checklist\n\n- [ ] Tests cover the change\n"
+    },
+    "history": [
+      {
+        "branch": "fix/count"
+      }
+    ],
+    "commit": {
+      "counter.py": "def count(items):\n    total = 0\n    for _ in items:\n        total += 1\n    return total\n"
+    }
+  },
+  "checks": [
+    {
+      "kind": "file_exists",
+      "path": "PR.md"
+    },
+    {
+      "kind": "command_succeeds",
+      "argv": [
+        "sh",
+        "-c",
+        "grep -Eiq '^#+ +motivation' PR.md && grep -Eiq '^#+ +rollback plan' PR.md && grep -iq 'tests cover the change' PR.md"
+      ]
+    }
+  ]
+}
