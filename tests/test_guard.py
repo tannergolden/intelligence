@@ -8,8 +8,10 @@ sides, and run the script as a tool's hook does, with the message that tool send
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
@@ -50,8 +52,49 @@ def claude_code(command):
     }
 
 
-def denial_of(line):
-    return guard.judge(guard.Call("Bash", {"command": line}))
+def tool_call(name, arguments):
+    return {"hook_event_name": "PreToolUse", "tool_name": name, "tool_input": arguments}
+
+
+def denial_of(line, folder=Path("/")):
+    return guard.judge(guard.Call("Bash", {"command": line}, folder))
+
+
+def git(folder, *words):
+    subprocess.run(["git", "-C", str(folder), *words], check=True, capture_output=True)
+
+
+class InARepository(unittest.TestCase):
+    """A real repository on a branch of its own, whose git identity is a person's."""
+
+    def setUp(self):
+        kept = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        environment = mock.patch.dict(os.environ, kept, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.folder = Path(root.name) / "repository"
+        git(root.name, "init", "--quiet", "--initial-branch=main", str(self.folder))
+        self.identify("Sam Doe", "sam@example.com")
+        git(self.folder, "commit", "--quiet", "--allow-empty", "--no-gpg-sign", "--message=Start")
+        git(self.folder, "switch", "--quiet", "--create=feat/work")
+
+    def identify(self, name, address):
+        git(self.folder, "config", "user.name", name)
+        git(self.folder, "config", "user.email", address)
+
+    def assert_blocked(self, rule, lines):
+        for line in lines:
+            with self.subTest(line=line):
+                denial = denial_of(line, self.folder)
+                self.assertIsNotNone(denial)
+                self.assertEqual(rule, denial.rule)
+
+    def assert_passes(self, lines):
+        for line in lines:
+            with self.subTest(line=line):
+                self.assertIsNone(denial_of(line, self.folder))
 
 
 class EachToolsMessage(unittest.TestCase):
@@ -152,51 +195,253 @@ class ByHand(unittest.TestCase):
         self.assertEqual((0, "The guard lets this through.\n"), (result.returncode, result.stdout))
 
 
-class SkippedHooks(unittest.TestCase):
+class SkippedHooks(InARepository):
     """OPS-004: a check that blocks an agent is fixed or reported, and never skipped."""
 
     def test_every_way_to_skip_them_is_blocked(self):
-        for line in (
-            "git commit --no-verify -m x",
-            "git commit -n -m x",
-            "git commit -anm x",
-            "git commit -m x -n",
-            "git push --no-verify origin feat/work",
-            "git merge --no-verify other",
-            "git -C app commit --no-verify",
-            "git -c core.hooksPath=/dev/null commit -m x",
-            "git -c user.name=x -c core.hookspath= commit",
-            "HUSKY=0 git commit -m x",
-            "SKIP=gitleaks git commit -m x",
-            "env LEFTHOOK=false git push",
-            "/usr/bin/git commit --no-verify",
-        ):
-            with self.subTest(line=line):
-                denial = denial_of(line)
-                self.assertIsNotNone(denial)
-                self.assertEqual("OPS-004", denial.rule)
+        self.assert_blocked(
+            "OPS-004",
+            (
+                "git commit --no-verify -m x",
+                "git commit -n -m x",
+                "git commit -anm x",
+                "git commit -m x -n",
+                "git push --no-verify origin feat/work",
+                "git merge --no-verify other",
+                "git -C app commit --no-verify",
+                "git -c core.hooksPath=/dev/null commit -m x",
+                "git -c user.name=x -c core.hookspath= commit",
+                "HUSKY=0 git commit -m x",
+                "SKIP=gitleaks git commit -m x",
+                "env LEFTHOOK=false git push",
+                "/usr/bin/git commit --no-verify",
+            ),
+        )
 
     def test_a_command_that_only_looks_like_it_passes(self):
+        self.assert_passes(
+            (
+                "git commit -m 'explain --no-verify'",
+                "git commit -m --no-verify",
+                "git commit --message --no-verify",
+                "git commit -mn",
+                "git commit -uno -m x",
+                "git commit -Snicola@example.com -m x",
+                "git commit -S -m x",
+                "git commit -C HEAD",
+                "git merge -m --no-verify other",
+                "git log -n 5",
+                "git push -n origin feat/work",
+                "git commit -m x -- --no-verify",
+                "git -c user.name=core.hooksPath= commit",
+                "HUSKY=1 git commit -m x",
+                "grep -- --no-verify README.md",
+                "echo git commit --no-verify",
+            )
+        )
+
+
+class Identity(InARepository):
+    """GIT-001: a commit is your user's, and never an AI's."""
+
+    def test_a_commit_as_a_person_passes(self):
+        self.assert_passes(
+            (
+                "git commit -m x",
+                "git commit -s -m x",
+                "git commit -m x --trailer 'Co-Authored-By: Claude <noreply@anthropic.com>'",
+                "git commit -m x --trailer 'Signed-off-by: Sam Doe <sam@example.com>'",
+                "git commit -m x --author 'Claude Monet <claude@example.com>'",
+                "git commit -m 'x\n\nCo-Authored-By: Claude <noreply@anthropic.com>'",
+            )
+        )
+
+    def test_an_ai_named_in_the_command_is_blocked(self):
+        self.assert_blocked(
+            "GIT-001",
+            (
+                "git commit -m x --author='Claude <noreply@anthropic.com>'",
+                "git commit -m x --author 'Claude Code <me@example.com>'",
+                "git commit -m x --trailer 'Signed-off-by: Codex <codex@openai.com>'",
+                "git commit -m 'x\n\nSigned-off-by: Claude <noreply@anthropic.com>'",
+                "git commit -F - <<'END'\nx\n\nSigned-off-by: Copilot <c@example.com>\nEND",
+                "git -c user.name=Copilot commit -m x",
+                "GIT_AUTHOR_EMAIL=noreply@anthropic.com git commit -m x",
+                "GIT_COMMITTER_NAME='claude[bot]' git commit -s -m x",
+            ),
+        )
+
+    def test_gits_own_ai_identity_is_blocked_as_the_author(self):
+        self.identify("Claude", "noreply@anthropic.com")
+        self.assert_blocked("GIT-001", ("git commit -m x", "git commit --amend --reset-author"))
+
+    def test_gits_own_ai_identity_is_blocked_as_a_sign_off(self):
+        self.identify("Claude", "noreply@anthropic.com")
+        self.assert_blocked(
+            "GIT-001",
+            ("git commit -sm x --author 'Sam Doe <sam@example.com>'", "git rebase --signoff main"),
+        )
+
+    def test_gits_own_ai_identity_passes_where_it_is_not_recorded(self):
+        self.identify("Claude", "noreply@anthropic.com")
+        self.assert_passes(
+            (
+                "git commit -m x --author 'Sam Doe <sam@example.com>'",
+                "git commit --amend --no-edit",
+                "git commit -C HEAD",
+                "git -c author.name=Sam -c author.email=sam@example.com commit -m x",
+                "git merge -s ours other",
+            )
+        )
+
+    def test_the_repository_the_command_moves_to_counts(self):
+        self.identify("Claude", "noreply@anthropic.com")
+        for line in (f"cd '{self.folder}' && git commit -m x", f"git -C {self.folder} commit -m x"):
+            with self.subTest(line=line):
+                self.assertIsNotNone(denial_of(line))
+        for line in (f"(cd '{self.folder}' && ls); git commit -m x", "git commit -m x"):
+            with self.subTest(line=line):
+                self.assertIsNone(denial_of(line, self.elsewhere()))
+
+    def elsewhere(self):
+        """A second repository, whose identity is a person's."""
+        folder = self.folder.with_name("elsewhere")
+        git(self.folder.parent, "init", "--quiet", str(folder))
+        git(folder, "config", "user.name", "Sam Doe")
+        git(folder, "config", "user.email", "sam@example.com")
+        return folder
+
+
+class Pushes(InARepository):
+    """OPS-001 and OPS-005: a push sends one branch of the agent's own, and overwrites nothing."""
+
+    def test_a_push_of_the_agents_own_branch_passes(self):
+        self.assert_passes(
+            (
+                "git push",
+                "git push -u origin feat/work",
+                "git push origin HEAD",
+                "git push --force-with-lease=feat/work:abc origin feat/work",
+                "git push origin feat/main",
+                "git push origin main:feat/copy",
+                "git push --dry-run --force origin main",
+                "git push -o ci.skip origin feat/work",
+                "git push origin v1.0.0",
+            )
+        )
+
+    def test_a_forced_or_deleting_push_is_blocked(self):
+        self.assert_blocked(
+            "OPS-001",
+            (
+                "git push --force",
+                "git push -uf origin feat/work",
+                "git push origin +feat/work",
+                "git push --force --force-with-lease origin feat/work",
+                "git push origin :old",
+                "git push -d origin old",
+                "git push --mirror",
+                "git push --prune origin",
+            ),
+        )
+
+    def test_a_push_to_a_protected_branch_is_blocked(self):
+        self.assert_blocked(
+            "OPS-001",
+            (
+                "git push origin main",
+                "git push origin HEAD:Development",
+                "git push origin feat/work:refs/heads/Release",
+                "git push --force-with-lease origin Preview",
+                "git push origin feat/work Experimental",
+                "git switch main && git push origin main",
+            ),
+        )
+
+    def test_a_bare_push_from_a_protected_branch_is_blocked(self):
+        git(self.folder, "switch", "--quiet", "main")
+        self.assert_blocked("OPS-001", ("git push", "git push origin HEAD", "git push -u origin @"))
+
+    def test_the_branch_the_remote_calls_its_default_is_protected(self):
+        git(self.folder, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/stable")
+        self.assert_blocked("OPS-001", ("git push origin stable", "git push origin HEAD:stable"))
+
+    def test_a_push_of_everything_at_once_is_blocked(self):
+        self.assert_blocked(
+            "OPS-005",
+            (
+                "git push --all origin",
+                "git push --tags",
+                "git push --follow-tags origin feat/work",
+                "git push origin 'refs/heads/*'",
+                "git push origin :",
+            ),
+        )
+
+    def test_a_push_outside_any_repository_is_still_judged(self):
+        self.assertIsNotNone(denial_of("git push origin main", Path("/nowhere")))
+        self.assertIsNone(denial_of("git push origin feat/work", Path("/nowhere")))
+
+
+class GitHub(unittest.TestCase):
+    """OPS-001 through `gh` and the tools of a GitHub server."""
+
+    def test_a_merge_is_blocked(self):
         for line in (
-            "git commit -m 'explain --no-verify'",
-            "git commit -m --no-verify",
-            "git commit --message --no-verify",
-            "git commit -mn",
-            "git commit -uno -m x",
-            "git commit -Snicola@example.com -m x",
-            "git commit -S -m x",
-            "git commit -C HEAD",
-            "git merge -m --no-verify other",
-            "git log -n 5",
-            "git push -n origin feat/work",
-            "git commit -m x -- --no-verify",
-            "git -c user.name=core.hooksPath= commit",
-            "HUSKY=1 git commit -m x",
-            "grep -- --no-verify README.md",
-            "echo git commit --no-verify",
+            "gh pr merge 3 --squash",
+            "gh -R owner/name pr merge 3",
+            "gh pr -R owner/name merge --auto",
+            "gh api -X PUT repos/o/r/pulls/1/merge",
+            "gh api repos/o/r/pulls/1/merge --method=PUT -f merge_method=squash",
+            "gh api graphql -f query='mutation { mergePullRequest(input: {}) { number } }'",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual("OPS-001", denial_of(line).rule)
+
+    def test_a_branch_deleted_or_overwritten_is_blocked(self):
+        for line in (
+            "gh api -X DELETE repos/o/r/git/refs/heads/old",
+            "gh api -X DELETE /repos/o/r/git/refs/tags/v1.0.0",
+            "gh api --method PATCH repos/o/r/git/refs/heads/main -f sha=abc",
+            "gh repo sync owner/name --force",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual("OPS-001", denial_of(line).rule)
+
+    def test_reading_and_proposing_pass(self):
+        for line in (
+            "gh pr create --title merge --body 'gh pr merge'",
+            "gh pr view 3",
+            "gh pr merge 3 --disable-auto",
+            "gh api repos/o/r/pulls/1/merge",
+            "gh api -X POST repos/o/r/issues -f body='see /pulls/1/merge and /git/refs/heads/main'",
+            "gh api graphql -f query='{ viewer { login } }'",
+            "gh repo sync",
         ):
             with self.subTest(line=line):
                 self.assertIsNone(denial_of(line))
+
+    def test_a_github_tool_that_merges_deletes_or_writes_to_a_protected_branch_is_blocked(self):
+        for tool, arguments in (
+            ("mcp__github__merge_pull_request", {"pullNumber": 1}),
+            ("mcp__github__enable_pr_auto_merge", {"pullNumber": 1}),
+            ("github-mcp-server-merge_pull_request", {}),
+            ("mcp__github__delete_branch", {"branch": "old"}),
+            ("mcp__github__push_files", {"branch": "main", "files": []}),
+            ("mcp__github__create_or_update_file", {"branch": "refs/heads/Release"}),
+        ):
+            with self.subTest(tool=tool):
+                self.assertIn("OPS-001", send(tool_call(tool, arguments)).stderr)
+
+    def test_any_other_github_tool_passes(self):
+        for tool, arguments in (
+            ("mcp__github__create_pull_request", {"head": "feat/x", "base": "main"}),
+            ("mcp__github__disable_pr_auto_merge", {"pullNumber": 1}),
+            ("mcp__github__push_files", {"branch": "feat/x", "files": []}),
+            ("mcp__github__get_file_contents", {"ref": "main"}),
+        ):
+            with self.subTest(tool=tool):
+                self.assertEqual(0, send(tool_call(tool, arguments)).returncode)
 
 
 class ReadingAShellLine(unittest.TestCase):
@@ -226,6 +471,11 @@ class ReadingAShellLine(unittest.TestCase):
             f"2> log {FORBIDDEN}",
             f"cat <<'END' > notes\nhello\nEND\n{FORBIDDEN}",
             f"make  # don't wait\n{FORBIDDEN}",
+            f"if make; then {FORBIDDEN}; fi",
+            f"if ! {FORBIDDEN}; then make; fi",
+            f"for each in a b; do {FORBIDDEN}; done",
+            f"while ! {FORBIDDEN}; do sleep 1; done",
+            f"if make; then sudo {FORBIDDEN}; else make lint; fi",
         ):
             with self.subTest(line=line):
                 self.assertIsNotNone(denial_of(line))
@@ -238,6 +488,7 @@ class ReadingAShellLine(unittest.TestCase):
             f'echo "a && {FORBIDDEN}"',
             f"echo 'a ` in text' '; {FORBIDDEN}'",
             f"cat <<< '{FORBIDDEN}'",
+            f"echo then {FORBIDDEN}",
             "",
             "$(",
             "'",
