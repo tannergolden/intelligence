@@ -6,71 +6,81 @@
 
 <a name="top"></a>
 
-**How an agent works in this repository.**
+**How an agent works on what every repository on the account shares.**
 
-_Only what is true here, and nowhere else._
+_A rule earns its place by changing what an agent does._
 
 </div>
 
 ---
 
-> [!IMPORTANT]
-> This is a blank layout, and it sets no rules. In a repository made from the template, the first
-> pull request replaces each **Fill in** line with what holds only there, or with "None", and
-> removes this note. In the template itself, the lines stay as they are.
+## 🤝 Universal Rules
+
+The owner's [universal rules](.agents/AGENTS.md) bind every agent here. If rule SEC-001 is not in
+your context yet, read that file's exact text, not a summary, before you do anything else, and say
+so if you cannot.
 
 ---
 
 ## 🚀 Start Here
 
-The [README](README.md) says what this repository is for and how to set it up.
-
-**Fill in:** what this repository is, in one sentence, and what an agent must know before it changes
-anything.
+`.agents/` holds only what other repositories and agents use, as `.github/` does for GitHub's
+defaults. Anything about this repository itself stays outside it. No agent takes a change from a
+branch: it takes the released files, so a word changed here reaches every repository with the next
+release. The [README](README.md) says what is here.
 
 ---
 
 ## 📖 Read First
 
-| Before you change                                              | Read                              |
-| :------------------------------------------------------------- | :-------------------------------- |
-| **Fill in:** each kind of change particular to this repository | The page to read before making it |
+| Before you change            | Read                                                             |
+| :--------------------------- | :--------------------------------------------------------------- |
+| `.agents/AGENTS.md`          | All of it, so that no two rules clash or say the same thing      |
+| The README or a page in docs | [Documentation](docs/README.md), which links the page's standard |
 
 ---
 
 ## ✅ Checks
 
-**Fill in:** the lint, test and build commands, each run and passing, and when a change is done.
+Nothing here is installed, built or run yet, so there is no command to run before a push. A change
+is done when every check on its pull request passes.
 
 ---
 
 ## 📌 Always
 
-**Fill in:** each rule that every change here follows, concrete enough to check.
+- **Keep a rule's ID for as long as its meaning stays the same.** Give a different rule another ID,
+  and never use a dropped one again.
+- **Write what is in `.agents/` for every repository.** A fact about one repository belongs in its
+  own `AGENTS.md`.
+- **List a part in the README in the pull request that adds it**, and never before.
 
 ---
 
 ## ✋ Ask First
 
-**Fill in:** each change here that waits for the owner's approval.
+- **Adding, dropping or loosening a universal rule.** Say which failure it answers and how it was
+  tested.
 
 ---
 
 ## 🚫 Never
 
-**Fill in:** what no agent does here.
+- **Put a file about this repository in `.agents/`**, which ships to every agent.
+- **Add another tool's own instruction file**, such as `CLAUDE.md` or `GEMINI.md`.
+- **Copy the universal rules into a repository.** Link to them, so that no copy goes stale.
 
 ---
 
 ## 🔧 Overrides
 
-**Fill in:** each shared standard this repository departs from, what it does instead, and why.
+None.
 
 ---
 
 <div align="center">
 
-**The facts of this repository, and nothing it shares.**
+**Write it once here, and every repository reads the same words.**
 
 [↑ Back to Top](#top)
 
