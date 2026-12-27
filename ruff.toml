@@ -7,3 +7,7 @@ include = ["*.py"]
 
 [lint]
 select = ["E", "F", "B"]
+
+# The guard runs on the Python 3.9 that macOS carries.
+[per-file-target-version]
+".agents/hooks/*.py" = "py39"

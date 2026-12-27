@@ -38,6 +38,7 @@ release. The [README](README.md) says what is here.
 | `.agents/AGENTS.md`            | All of it, so that no two rules clash, and [Rules](docs/references/Rules.md) for the reason behind each |
 | `.agents/PROMPTS.md`           | [Prompts For Any Repository](docs/research/Prompts-For-Any-Repository.md), on what a good prompt holds  |
 | The skill in `.agents/skills/` | All of it, and the [standards](https://github.com/tannergolden/standards) page each section names       |
+| The guard in `.agents/hooks/`  | The text at its top, which says what it blocks and why, and `tests/test_guard.py`                       |
 | The README or a page in docs   | [Documentation](docs/README.md), which links the page's standard                                        |
 
 ---
@@ -70,6 +71,10 @@ the documents: Content Checks does that on the pull request.
   page.
 - **Keep the skill under 200 lines**, with the detail left in the standards, and give it steps
   rather than rules. A step that repeats a rule goes stale when the rule changes.
+- **Give each thing the guard blocks a test for what it stops and one for what it lets through.** A
+  guard that stops ordinary work gets switched off. Add it to the list at the top of the script and
+  to the last column of [Rules](docs/references/Rules.md).
+- **Keep the guard to Python 3.9 and the standard library**, since macOS carries nothing later.
 - **Write what is in `.agents/` for every repository.** A fact about one repository belongs in its
   own `AGENTS.md`.
 - **List a part in the README in the pull request that adds it**, and never before.
