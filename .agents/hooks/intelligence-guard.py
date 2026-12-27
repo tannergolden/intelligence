@@ -11,6 +11,9 @@ It blocks, by the rule behind each:
 - GIT-001: a commit whose author, or whose sign-off, would be an AI
 - OPS-001: a push that forces, deletes, or goes straight to a protected branch, and a merge of a
   pull request, whether through git, `gh`, GitHub's API or a GitHub tool
+- OPS-003: what nobody can bring back: uncommitted work, stashes and history dropped through git, a
+  root, home or repository folder deleted, a disk, a database or cloud resources erased, and
+  settings changed or things deleted on GitHub
 - OPS-004: a git command that skips the repository's hooks, with `--no-verify`, a setting of
   `core.hooksPath` for that one command, or a variable that tells a hook manager to stand aside
 - OPS-005: a push of every branch or every tag at once, which publishes more than anyone asked for
@@ -84,22 +87,38 @@ GIT_VALUED = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-pat
 # the same in each command here, and the short ones of each command, as `git <command> -h` lists
 # them. Those in ATTACHED take one only in the same word, as in `-uno` and `-Skey`.
 LONG_VALUED = {
-    *("--author", "--cleanup", "--date", "--exec", "--file", "--fixup", "--into-name"),
-    *("--mainline", "--message", "--onto", "--pathspec-from-file", "--push-option"),
+    *("--author", "--cleanup", "--date", "--exclude", "--exec", "--file", "--fixup"),
+    *(
+        "--into-name",
+        "--mainline",
+        "--message",
+        "--onto",
+        "--orphan",
+        "--source",
+        "--pathspec-from-file",
+        "--push-option",
+    ),
     *("--receive-pack", "--reedit-message", "--repo", "--reuse-message", "--server-option"),
     *("--squash", "--strategy", "--strategy-option", "--template", "--trailer", "--upload-pack"),
 }
 SHORT_VALUED = {
     "am": "Cp",
+    "branch": "u",
+    "checkout": "bB",
     "cherry-pick": "mX",
+    "clean": "e",
     "commit": "mFCct",
     "merge": "mFsX",
     "pull": "sXo",
     "push": "o",
     "rebase": "CxsX",
+    "restore": "sU",
     "revert": "mX",
+    "stash": "m",
+    "switch": "cC",
 }
-ATTACHED = {"commit": "uS", "pull": "rSj", "push": "", "rebase": "rS"}
+ATTACHED = {"am": "S", "cherry-pick": "S", "commit": "uS", "merge": "S", "pull": "rSj"}
+ATTACHED |= {"rebase": "rS", "revert": "S"}
 # The commands whose `-s` signs off. For `git merge` it picks a strategy.
 SHORT_SIGNOFF = {"am", "cherry-pick", "commit", "revert"}
 
@@ -135,7 +154,54 @@ GH_VALUED = {
 # The addresses in GitHub's API that merge a pull request, and that hold a branch or a tag.
 API_MERGE = re.compile(r"/pulls/[^/\s]+/(\S+/)?(auto_)?merge\b")
 API_REF = re.compile(r"/git/refs/(heads|tags)/([^\s?]+)")
+# The parts of `gh` that change a repository's settings or delete what stays deleted. The API's
+# addresses for the same, and those a DELETE only takes something off, as a label off an issue.
+GH_LASTING = {
+    *(("repo", "archive"), ("repo", "delete"), ("repo", "edit"), ("repo", "rename")),
+    *(("secret", "delete"), ("secret", "remove"), ("secret", "set")),
+    *(("variable", "delete"), ("variable", "remove"), ("variable", "set")),
+    *(("release", "delete"), ("release", "delete-asset"), ("issue", "delete"), ("label", "delete")),
+    *(("run", "delete"), ("workflow", "disable"), ("codespace", "delete")),
+}
+API_SETTINGS = re.compile(
+    r"^/repos/[^/]+/[^/]+/?$|^/(repos|orgs)/.*/(protection|rulesets|secrets|variables|collaborators"
+    r"|hooks|environments|permissions)\b"
+)
+API_TAKES_OFF = re.compile(
+    r"/issues/\d+/(labels|assignees|lock)\b|/requested_reviewers\b|/reactions/|/subscription\b"
+)
 GRAPHQL_MERGE = re.compile(r"\b(mergePullRequest|enablePullRequestAutoMerge|mergeBranch)\b")
+# The folders whose loss takes a system, a home or every project with it.
+ROOTS = {
+    *("/", "/Applications", "/Library", "/System", "/Users", "/Volumes", "/bin", "/boot", "/dev"),
+    *("/etc", "/home", "/lib", "/opt", "/private", "/root", "/sbin", "/usr", "/var"),
+}
+DATABASES = {
+    *("cockroach", "duckdb", "mariadb", "mongosh", "mysql", "psql", "sqlcmd", "sqlite3"),
+}
+DATABASE_DROP = re.compile(
+    r"\b(drop\s+(database|schema|table)|truncate\s+(table\s+)?\w|dropDatabase)", re.I
+)
+DATABASE_TASK = re.compile(r"db:(drop|purge|reset)(:\w+)?")
+# The words that make each of these programs delete what it runs in the cloud, or the data in it.
+CLOUD = {
+    "aws": r"(delete|deregister|remove|terminate)-\S+|s3 rb|s3 rm .*--recursive",
+    "az": r"delete",
+    "docker": r"volume (rm|prune)|system prune .*--volumes|compose .*down .*(-v|--volumes)",
+    "doctl": r"delete",
+    "fly": r"destroy",
+    "flyctl": r"destroy",
+    "gcloud": r"delete",
+    "helm": r"uninstall|delete",
+    "heroku": r"apps:destroy|pg:reset",
+    "kubectl": r"delete",
+    "pulumi": r"destroy",
+    "supabase": r"db reset|projects delete",
+    "terraform": r"destroy|apply .*-destroy",
+    "tofu": r"destroy|apply .*-destroy",
+    "vercel": r"rm|remove",
+}
+
 # The variables that tell a hook manager to stand aside, with the values that do. None means any.
 HOOK_SWITCHES = {
     "HUSKY": {"0", "false"},
@@ -436,7 +502,9 @@ def judge_command(command: Command) -> Denial | None:
         return judge_git(read_git(command))
     if command.program == "gh":
         return judge_gh(command.words[1:])
-    return None
+    if command.program == "rm":
+        return judge_rm(command)
+    return judge_erasing(command)
 
 
 def value_after(words: list[str], options: tuple[str, ...]) -> str:
@@ -477,7 +545,7 @@ def split_arguments(subcommand: str, words: list[str]) -> tuple[dict[str, list[s
     """A git command's options, each with its values, and its operands."""
     options: dict[str, list[str]] = {}
     operands: list[str] = []
-    valued, attached = SHORT_VALUED.get(subcommand, ""), ATTACHED.get(subcommand, "S")
+    valued, attached = SHORT_VALUED.get(subcommand, ""), ATTACHED.get(subcommand, "")
     rest = list(words)
     while rest:
         word = rest.pop(0)
@@ -509,6 +577,7 @@ def judge_git(git: Git) -> Denial | None:
         or judge_signoff(git)
         or (judge_author(git) if git.subcommand == "commit" else None)
         or (judge_push(git) if git.subcommand == "push" else None)
+        or judge_lost_work(git)
     )
 
 
@@ -640,6 +709,124 @@ def default_branch(git: Git, remote: str) -> set[str]:
     return {head[len(remote) + 1 :]} if head else set()
 
 
+def judge_lost_work(git: Git) -> Denial | None:
+    """What git cannot undo, and only where there is something to lose."""
+    subcommand, first = git.subcommand, (git.operands or [""])[0]
+    problem = ""
+    if subcommand == "reset" and git.has("--hard") or drops_changes(git):
+        if git.ask("status", "--porcelain", "--untracked-files=no"):
+            problem = "throws away the uncommitted changes here"
+    elif subcommand == "clean" and git.has("-f", "--force") and not git.has("-n", "--dry-run"):
+        problem = "deletes files git never recorded"
+    elif subcommand == "stash" and first in {"drop", "clear"}:
+        problem = "deletes stashed work"
+    elif subcommand == "worktree" and first == "remove" and git.has("-f", "--force"):
+        there = [moved(git.folder, each) for each in git.operands[1:]]
+        if any(
+            dataclasses.replace(git, folder=each).ask("status", "--porcelain") for each in there
+        ):
+            problem = "deletes a working tree that holds uncommitted work"
+    elif subcommand == "branch" and (
+        git.has("-D") or git.has("-d", "--delete") and git.has("-f", "--force")
+    ):
+        alone = next((each for each in git.operands if holds_the_only_copy(git, each)), None)
+        if alone:
+            problem = f"deletes `{alone}`, whose commits are on no other branch or remote"
+    elif subcommand in {"filter-branch", "filter-repo"}:
+        problem = "rewrites the repository's history"
+    elif subcommand == "reflog" and first in {"expire", "delete"}:
+        problem = "deletes the record that lets git undo a mistake"
+    elif subcommand == "gc" and {"now", "all"} & set(git.options.get("--prune", [])):
+        problem = "deletes every commit that no branch holds"
+    elif subcommand == "update-ref" and git.has("-d"):
+        problem = "deletes a branch or a tag outright"
+    return lost(f"`git {subcommand}` here {problem}") if problem else None
+
+
+def drops_changes(git: Git) -> bool:
+    """Whether a checkout, switch or restore throws away the changes in the whole working tree."""
+    if (
+        git.subcommand == "restore"
+        and git.has("-S", "--staged")
+        and not git.has("-W", "--worktree")
+    ):
+        return False
+    whole = {".", ":/", "*", ":(top)"} & set(git.operands)
+    if git.subcommand in {"checkout", "restore"} and whole:
+        return True
+    return git.subcommand in {"checkout", "switch"} and git.has(
+        "-f", "--force", "--discard-changes"
+    )
+
+
+def holds_the_only_copy(git: Git, branch: str) -> bool:
+    """Whether this branch has commits that no other branch, tag or remote has."""
+    others = (f"--exclude={branch}", "--branches", "--remotes", "--tags")
+    return bool(git.ask("rev-list", "--max-count=1", f"refs/heads/{branch}", "--not", *others))
+
+
+# --- Deletes outside git --------------------------------------------------------------------------
+
+
+def judge_rm(command: Command) -> Denial | None:
+    options = [word for word in command.words[1:] if word.startswith("-")]
+    if "--recursive" not in options and not any(
+        re.fullmatch(r"-\w*[rR]\w*", each) for each in options
+    ):
+        return None
+    for target in command.words[1:]:
+        if not target.startswith("-") and holds_too_much(command.folder, target):
+            return lost(f"`rm -r {target}` deletes a root, a home or a repository")
+    return None
+
+
+def holds_too_much(folder: Path, target: str) -> bool:
+    inside = target == "*" or target.endswith("/*")  # emptying a folder is as bad as deleting it
+    path = Path(os.path.normpath(moved(folder, target[:-1] or "." if inside else target)))
+    home = Path.home()
+    if str(path) in ROOTS or path in {home, home.parent} or path.name == ".git":
+        return True
+    # A whole clone may be the agent's own scratch copy. The one it stands in is the work itself.
+    return (inside or path in {folder, *folder.parents}) and (path / ".git").exists()
+
+
+def judge_erasing(command: Command) -> Denial | None:
+    """The programs that erase disks, databases and cloud resources."""
+    program, words = command.program, command.words[1:]
+    line = " ".join(words)
+    if any(re.match(r"--?dry-?run", word) and not word.endswith("=none") for word in words):
+        return None
+    formats = program.startswith("mkfs") or program in {"fdisk", "sfdisk", "wipefs"}
+    if formats and "/dev/" in line and "-l" not in words:
+        return lost(f"`{program}` erases a disk")
+    if program == "diskutil" and re.search(r"\b(erase|partitionDisk|zeroDisk)", line):
+        return lost("`diskutil` erases a disk")
+    if program == "dd" and re.search(r"\bof=/dev/(?!null\b)", line):
+        return lost("`dd` writes over a device")
+    if (
+        program in {"dropdb", "dropuser"}
+        or program in DATABASES
+        and DATABASE_DROP.search(line)
+        or program == "redis-cli"
+        and re.search(r"\bflush(all|db)\b", line, re.I)
+        or any(DATABASE_TASK.fullmatch(word) for word in words)
+        or "prisma migrate reset" in f"{program} {line}"
+    ):
+        return lost("the command deletes a database or the data in it")
+    # These patterns slow down on a very long line, and what a command does stands at its start.
+    if program in CLOUD and re.search(rf"(^|\s)({CLOUD[program]})(\s|$)", line[:2000]):
+        return lost(f"`{program}` here deletes what it runs, or the data that holds")
+    return None
+
+
+def lost(problem: str) -> Denial:
+    return Denial(
+        "OPS-003",
+        problem,
+        "Show your user the exact command and why, and let them run it",
+    )
+
+
 # --- GitHub ---------------------------------------------------------------------------------------
 
 
@@ -655,6 +842,8 @@ def judge_gh(words: list[str]) -> Denial | None:
         return merged()
     if action == ["repo", "sync"] and "--force" in words:
         return forced("`gh repo sync --force` overwrites the branch")
+    if tuple(action) in GH_LASTING:
+        return lost(f"`gh {' '.join(action)}` changes settings or deletes something for good")
     if action[:1] == ["api"] and len(action) == 2:
         return judge_request(
             value_after(words, ("-X", "--method")), "/" + action[1].lstrip("/"), words
@@ -664,7 +853,8 @@ def judge_gh(words: list[str]) -> Denial | None:
 
 def judge_request(method: str, address: str, words: list[str]) -> Denial | None:
     """A request to GitHub's API through `gh api`."""
-    method = method.upper()
+    has_fields = value_after(words, ("-f", "--raw-field", "-F", "--field", "--input"))
+    method = method.upper() or ("POST" if has_fields else "GET")
     if address == "/graphql" and any(GRAPHQL_MERGE.search(word) for word in words):
         return merged()
     if method in {"PUT", "POST"} and API_MERGE.search(address):
@@ -674,6 +864,10 @@ def judge_request(method: str, address: str, words: list[str]) -> Denial | None:
         return deleted("the request deletes a branch or a tag on the remote")
     if ref and method == "PATCH" and ref[1] == "heads" and ref[2] in PROTECTED:
         return straight_to(ref[2])
+    if method == "DELETE" and not API_TAKES_OFF.search(address):
+        return lost("the request deletes something on GitHub for good")
+    if method in {"PATCH", "POST", "PUT"} and API_SETTINGS.search(address):
+        return lost("the request changes a repository's settings")
     return None
 
 
@@ -683,6 +877,8 @@ def judge_github_tool(name: str, arguments: dict) -> Denial | None:
         return merged()
     if re.search(r"delete_(branch|tag|ref)", name):
         return deleted("the tool deletes a branch or a tag on the remote")
+    if "delete_repo" in name:
+        return lost("the tool deletes a repository")
     branch = re.sub("^refs/heads/", "", str(arguments.get("branch") or arguments.get("ref") or ""))
     if branch in PROTECTED and re.search(
         r"push_files|create_or_update_file|delete_file|update_ref", name

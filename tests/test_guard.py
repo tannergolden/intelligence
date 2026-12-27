@@ -383,8 +383,173 @@ class Pushes(InARepository):
         self.assertIsNone(denial_of("git push origin feat/work", Path("/nowhere")))
 
 
+class LostWork(InARepository):
+    """OPS-003: what git cannot undo is your user's to run, and only where there is a loss."""
+
+    def change(self):
+        (self.folder / "notes.md").write_text("Changed\n")
+        git(self.folder, "add", "notes.md")
+
+    def test_a_clean_working_tree_can_be_reset(self):
+        self.assert_passes(
+            ("git reset --hard", "git checkout -- .", "git restore .", "git switch -f main")
+        )
+
+    def test_uncommitted_work_is_kept(self):
+        self.change()
+        self.assert_blocked(
+            "OPS-003",
+            (
+                "git reset --hard origin/main",
+                "git checkout .",
+                "git checkout -- .",
+                "git checkout -qf main",
+                "git restore -SW .",
+                "git restore --source=HEAD~1 .",
+                "git switch --discard-changes main",
+            ),
+        )
+
+    def test_what_leaves_uncommitted_work_alone_passes(self):
+        self.change()
+        self.assert_passes(
+            (
+                "git restore --staged .",
+                "git restore -S .",
+                "git checkout -- notes.md",
+                "git checkout -b feat/next",
+                "git reset --soft HEAD~1",
+                "git stash",
+                "git add .",
+            )
+        )
+
+    def test_what_deletes_for_good_is_blocked(self):
+        self.assert_blocked(
+            "OPS-003",
+            (
+                "git clean -xfd",
+                "git clean --force",
+                "git stash drop",
+                "git stash clear",
+                "git filter-branch --tree-filter x",
+                "git reflog expire --all",
+                "git gc --prune=now",
+                "git update-ref -d refs/heads/old",
+            ),
+        )
+
+    def test_what_only_looks_like_it_passes(self):
+        self.assert_passes(
+            (
+                "git clean -n",
+                "git clean -nfd",
+                "git clean -e '*.f' -n",
+                "git stash list",
+                "git stash push -m drop",
+                "git gc",
+                "git reflog",
+                "git branch -d old",
+            )
+        )
+
+    def test_a_branch_is_kept_only_while_it_holds_the_only_copy(self):
+        git(self.folder, "switch", "--quiet", "--create=feat/old")
+        message = "--message=Only here"
+        git(self.folder, "commit", "--quiet", "--allow-empty", "--no-gpg-sign", message)
+        git(self.folder, "switch", "--quiet", "main")
+        lines = (
+            "git branch -D feat/old",
+            "git branch -D feat/work feat/old",
+            "git branch -df feat/old",
+        )
+        self.assert_blocked("OPS-003", lines)
+        self.assert_passes(("git branch -D feat/work",))
+        git(self.folder, "update-ref", "refs/remotes/origin/feat/old", "feat/old")
+        self.assert_passes(lines)
+
+    def test_a_working_tree_is_kept_while_it_holds_changes(self):
+        git(self.folder, "worktree", "add", "--quiet", "--detach", "../second")
+        self.assert_passes(("git worktree remove --force ../second",))
+        (self.folder.parent / "second" / "draft.md").write_text("Draft\n")
+        self.assert_blocked("OPS-003", ("git worktree remove --force ../second",))
+
+    def test_the_repository_in_use_is_never_deleted(self):
+        self.assert_blocked(
+            "OPS-003",
+            (
+                "rm -rf .git",
+                "rm -rf *",
+                "rm -rf ./*",
+                f"rm -rf {self.folder}",
+                "cd docs; rm -rf ..",
+            ),
+        )
+        self.assert_passes(("cd build && rm -rf *", "rm -rf build", "rm -rf ../other", "rm .git/x"))
+
+
+class DeletesOutsideGit(unittest.TestCase):
+    """OPS-003 for folders, disks, databases and cloud resources."""
+
+    def test_a_loss_nobody_can_undo_is_blocked(self):
+        for line in (
+            "rm -rf /",
+            "rm -rf /*",
+            "rm -rf ~",
+            "rm -rf ~/",
+            'rm -rf "$HOME"',
+            "rm --recursive /usr",
+            "sudo -u root rm -fr /etc/",
+            "mkfs.ext4 /dev/sdb",
+            "dd if=image.iso of=/dev/sda",
+            "diskutil eraseDisk APFS Disk disk2",
+            "psql -c 'DROP TABLE users'",
+            "mysql -e 'drop database app'",
+            "sqlite3 app.db 'TRUNCATE TABLE x'",
+            "dropdb app",
+            "redis-cli FLUSHALL",
+            "bin/rails db:drop",
+            "npx prisma migrate reset",
+            "terraform destroy",
+            "terraform apply -auto-approve -destroy",
+            "kubectl delete deployment web",
+            "aws ec2 terminate-instances --instance-ids i-1",
+            "aws s3 rm s3://bucket --recursive",
+            "gcloud sql instances delete app",
+            "docker compose down -v",
+            "docker system prune -a --volumes",
+        ):
+            with self.subTest(line=line):
+                denial = denial_of(line)
+                self.assertIsNotNone(denial)
+                self.assertEqual("OPS-003", denial.rule)
+
+    def test_ordinary_work_passes(self):
+        for line in (
+            "rm -rf build node_modules",
+            "rm -rf /tmp/scratch ~/scratch/old",
+            "rm -f notes.md",
+            "rm /etc/hosts.bak",
+            "dd if=/dev/zero of=image bs=1M count=1",
+            "dd if=image of=/dev/null",
+            "mkfs.ext4 -q disk.img",
+            "fdisk -l /dev/sda",
+            "psql -c 'select 1'",
+            "terraform plan -destroy",
+            "kubectl get pods",
+            "kubectl delete pod web --dry-run=client",
+            "aws s3 ls",
+            "aws s3 rm s3://bucket/one.txt",
+            "docker compose down",
+            "docker system prune",
+            "grep -rn 'DROP TABLE' migrations",
+        ):
+            with self.subTest(line=line):
+                self.assertIsNone(denial_of(line))
+
+
 class GitHub(unittest.TestCase):
-    """OPS-001 through `gh` and the tools of a GitHub server."""
+    """OPS-001 and OPS-003 through `gh` and the tools of a GitHub server."""
 
     def test_a_merge_is_blocked(self):
         for line in (
@@ -408,6 +573,22 @@ class GitHub(unittest.TestCase):
             with self.subTest(line=line):
                 self.assertEqual("OPS-001", denial_of(line).rule)
 
+    def test_a_setting_changed_or_a_thing_deleted_for_good_is_blocked(self):
+        for line in (
+            "gh repo delete owner/name --yes",
+            "gh repo edit --visibility public",
+            "gh -R owner/name secret set KEY",
+            "gh release delete v1.0.0",
+            "gh run delete 12",
+            "gh api -X DELETE repos/o/r/actions/runs/12",
+            "gh api -X DELETE repos/o/r/labels/bug",
+            "gh api -X PATCH repos/o/r -f visibility=private",
+            "gh api repos/o/r/rulesets --input ruleset.json",
+            "gh api --method PUT repos/o/r/branches/main/protection --input -",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual("OPS-003", denial_of(line).rule)
+
     def test_reading_and_proposing_pass(self):
         for line in (
             "gh pr create --title merge --body 'gh pr merge'",
@@ -417,6 +598,13 @@ class GitHub(unittest.TestCase):
             "gh api -X POST repos/o/r/issues -f body='see /pulls/1/merge and /git/refs/heads/main'",
             "gh api graphql -f query='{ viewer { login } }'",
             "gh repo sync",
+            "gh repo view",
+            "gh secret list",
+            "gh api repos/o/r",
+            "gh api repos/o/r/rulesets",
+            "gh api repos/o/r/issues/1/comments -f body=hello",
+            "gh api -X PATCH repos/o/r/pulls/1 -f body=hello",
+            "gh api -X DELETE repos/o/r/issues/1/labels/bug",
         ):
             with self.subTest(line=line):
                 self.assertIsNone(denial_of(line))
@@ -432,6 +620,7 @@ class GitHub(unittest.TestCase):
         ):
             with self.subTest(tool=tool):
                 self.assertIn("OPS-001", send(tool_call(tool, arguments)).stderr)
+        self.assertIn("OPS-003", send(tool_call("mcp__github__delete_repository", {})).stderr)
 
     def test_any_other_github_tool_passes(self):
         for tool, arguments in (
