@@ -38,7 +38,9 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
 - **[The guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule forbids before
   it runs, such as a forced push, a deleted home folder or a key written into a file.
 - **[The hooks](.agents/hooks/hooks.json)** give Claude Code the rules as each session starts, and
-  run the guard before each of its tools. No agent has them yet.
+  run the guard before each of its tools.
+- **[The plugin](.claude-plugin/marketplace.json)** carries the rules, the skill and the hooks to
+  Claude Code, from the release it names. That is `v1.0.0`, so nothing installs until it is out.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
