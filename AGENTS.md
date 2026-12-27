@@ -33,10 +33,10 @@ release. The [README](README.md) says what is here.
 
 ## 📖 Read First
 
-| Before you change            | Read                                                             |
-| :--------------------------- | :--------------------------------------------------------------- |
-| `.agents/AGENTS.md`          | All of it, so that no two rules clash or say the same thing      |
-| The README or a page in docs | [Documentation](docs/README.md), which links the page's standard |
+| Before you change            | Read                                                                                                    |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `.agents/AGENTS.md`          | All of it, so that no two rules clash, and [Rules](docs/references/Rules.md) for the reason behind each |
+| The README or a page in docs | [Documentation](docs/README.md), which links the page's standard                                        |
 
 ---
 
@@ -49,6 +49,8 @@ is done when every check on its pull request passes.
 
 ## 📌 Always
 
+- **Change a rule and its row in [Rules](docs/references/Rules.md) in the same commit**, and add
+  or drop the row with the rule.
 - **Keep a rule's ID for as long as its meaning stays the same.** Give a different rule another ID,
   and never use a dropped one again.
 - **Write what is in `.agents/` for every repository.** A fact about one repository belongs in its
