@@ -6,6 +6,7 @@ check what it leaves alone and what it takes out, as well as what it installs.
 
 import ast
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -193,6 +194,14 @@ class TurningOnTheGuard(Install):
                     self.assertEqual("deny", json.loads(done.stdout)["decision"])
                 else:
                     self.assertEqual(2, done.returncode)
+
+    def test_claude_code_runs_it_for_the_tools_it_judges_and_no_others(self):
+        self.install()
+        (group,) = json.loads(self.read(COMMANDS["claude"][0]))["hooks"]["PreToolUse"]
+        judged = "Bash PowerShell Read Grep Edit MultiEdit Write NotebookEdit mcp__github__x"
+        for tool in (*judged.split(), "Agent", "Glob", "TodoWrite", "WebSearch"):
+            with self.subTest(tool=tool):
+                self.assertEqual(tool in judged, bool(re.search(group["matcher"], tool)))
 
     def test_other_hooks_and_settings_stay(self):
         mine = {"matcher": "Bash", "hooks": [{"type": "command", "command": "mine"}]}
