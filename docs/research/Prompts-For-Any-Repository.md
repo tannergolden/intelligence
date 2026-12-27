@@ -105,7 +105,9 @@ No study ranks these jobs, so the order on a page is **judgement**.
 - **The person's words win.** With "don't touch the tests folder" in the request, the agent left the
   tests alone in 3 of 3 runs, although the prompt asked for a test.
 - **Rules can clash.** Most failures with the list beside the rule were runs that stopped to ask for
-  a higher effort level, as WORK-010 tells them to.
+  a higher effort level, as WORK-010 told them to. In a second trial on December 27, that rule no
+  longer waited before work that changes nothing. All 26 larger requests then finished, 25 of them
+  naming the right prompt, and 4 of 4 small edits used none.
 
 ---
 

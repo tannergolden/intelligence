@@ -55,6 +55,8 @@ is done when every check on its pull request passes.
   or drop the row with the rule.
 - **Keep a rule's ID for as long as its meaning stays the same.** Give a different rule another ID,
   and never use a dropped one again.
+- **Keep the prompt names in WORK-011 the same as the headings** in `.agents/PROMPTS.md`, in the
+  same order. An agent finds a prompt by its exact heading.
 - **Leave no blank in a universal prompt**, except in Use A Prompt By Name. Say where the agent
   finds a detail, or have it ask. A prompt only one repository needs goes on that repository's own
   page.

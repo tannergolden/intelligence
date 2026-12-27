@@ -27,8 +27,20 @@ A rule marked **linked only** holds just where a repository's `AGENTS.md` links 
   middle level for clear work whose result a check can prove, a higher one for bug hunts, reviews,
   audits, migrations and other risky or unclear work. When unsure, take the higher; never trade
   quality or accuracy for cost. Keep the present model, unless a higher level already fell short:
-  then name a stronger one. If the task needs a higher level, wait for your user's go-ahead, unless
-  you know the session runs at it or no one can answer.
+  then name a stronger one. If the task needs a higher level and changes something, wait for your
+  user's go-ahead, unless you know the session runs at it or no one can answer. If it changes
+  nothing, carry on, and end your report by saying that a higher level could find more.
+- **WORK-011:** Before your first other step on any request, short ones and questions included,
+  match it to a ready-made prompt: the repository's own, in `.agents/PROMPTS.md`, or a universal one
+  below, kept in `~/.agents/PROMPTS.md` or, without that file, in [PROMPTS.md](PROMPTS.md) beside
+  these rules. When one asks for the result your user wants, read the section under its heading and
+  work from it as their request. Their words win over it: keep every limit they set, and do no more
+  than they asked. Name the prompt in your report; if none fits, say nothing about it. The universal
+  prompts: Explain How This Works, Where Does This Stand?, Read This Run, Compare Options And
+  Recommend, Plan A Change, Find What Is Missing Or Next, Make This Change, Fix What Fails, Carry
+  Out What You Recommended, Fix Stale Docs, Write This Decision Down, Simplify This, Undo A Git
+  Mistake, Set Up A New Repository, Find Template Drift, Catch Up With The Template, Audit
+  Everything, Review This Change, Write A Handoff Note.
 
 ---
 
