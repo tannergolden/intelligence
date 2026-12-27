@@ -51,21 +51,24 @@ A prompt that only one repository needs is in that repository's own `.agents/PRO
 
 ## 🗺️ Find A Prompt
 
-| Prompt                                                            | Use it when                                                            | Changes files          |
-| :---------------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------- |
-| [Explain How This Works](#explain-how-this-works)                 | You are new here, back after a while, or asked how, why or what if     | No                     |
-| [Where Does This Stand?](#where-does-this-stand)                  | You want to know what is done, what is blocked, or whether it is ready | No                     |
-| [Read This Run](#read-this-run)                                   | A check, build, log or report needs explaining                         | No                     |
-| [Compare Options And Recommend](#compare-options-and-recommend)   | There is more than one way to go                                       | No                     |
-| [Plan A Change](#plan-a-change)                                   | A change is large, risky or unclear                                    | No                     |
-| [Find What Is Missing Or Next](#find-what-is-missing-or-next)     | You wonder what was missed or what to do next                          | No                     |
-| [Make This Change](#make-this-change)                             | You want something added, changed or removed                           | Yes                    |
-| [Fix What Fails](#fix-what-fails)                                 | Something is broken or a check is red                                  | Yes                    |
-| [Carry Out What You Recommended](#carry-out-what-you-recommended) | You agree with everything the agent just proposed                      | Yes                    |
-| [Fix Stale Docs](#fix-stale-docs)                                 | The documents may no longer match the repository                       | Yes                    |
-| [Write This Decision Down](#write-this-decision-down)             | Something was decided and should hold from now on                      | Yes                    |
-| [Simplify This](#simplify-this)                                   | Something works but is longer or harder to follow than it needs to be  | Yes                    |
-| [Undo A Git Mistake](#undo-a-git-mistake)                         | Work is lost, or something went to the wrong place                     | Only after you approve |
+| Prompt                                                            | Use it when                                                             | Changes files          |
+| :---------------------------------------------------------------- | :---------------------------------------------------------------------- | :--------------------- |
+| [Explain How This Works](#explain-how-this-works)                 | You are new here, back after a while, or asked how, why or what if      | No                     |
+| [Where Does This Stand?](#where-does-this-stand)                  | You want to know what is done, what is blocked, or whether it is ready  | No                     |
+| [Read This Run](#read-this-run)                                   | A check, build, log or report needs explaining                          | No                     |
+| [Compare Options And Recommend](#compare-options-and-recommend)   | There is more than one way to go                                        | No                     |
+| [Plan A Change](#plan-a-change)                                   | A change is large, risky or unclear                                     | No                     |
+| [Find What Is Missing Or Next](#find-what-is-missing-or-next)     | You wonder what was missed or what to do next                           | No                     |
+| [Make This Change](#make-this-change)                             | You want something added, changed or removed                            | Yes                    |
+| [Fix What Fails](#fix-what-fails)                                 | Something is broken or a check is red                                   | Yes                    |
+| [Carry Out What You Recommended](#carry-out-what-you-recommended) | You agree with everything the agent just proposed                       | Yes                    |
+| [Fix Stale Docs](#fix-stale-docs)                                 | The documents may no longer match the repository                        | Yes                    |
+| [Write This Decision Down](#write-this-decision-down)             | Something was decided and should hold from now on                       | Yes                    |
+| [Simplify This](#simplify-this)                                   | Something works but is longer or harder to follow than it needs to be   | Yes                    |
+| [Undo A Git Mistake](#undo-a-git-mistake)                         | Work is lost, or something went to the wrong place                      | Only after you approve |
+| [Set Up A New Repository](#set-up-a-new-repository)               | You just made a repository from the template                            | Yes, after you say go  |
+| [Find Template Drift](#find-template-drift)                       | You want to see how far this has moved from the template                | No                     |
+| [Catch Up With The Template](#catch-up-with-the-template)         | You want the shared files brought up to date, and your own changes kept | Yes, after you say go  |
 
 ---
 
@@ -276,6 +279,72 @@ with their commit IDs, what each one restores, what it leaves visible to others,
 lose.
 
 Recommend one and wait for my go-ahead before you run anything.
+```
+
+---
+
+## 🌱 Start From The Template & Keep In Step
+
+### Set Up A New Repository
+
+```text
+Set up this repository, which was just made from the template
+https://github.com/tannergolden/template. Its README still holds the template's own words, so read
+all of it first: Quick Start gives the steps in order, and Fitting It To The Repository says what to
+change. If the README was already rewritten, read the template's.
+
+Find out which steps are done, from the files, the history and the branches. Then ask me, one
+question at a time, only what those cannot tell you: what this repository is for and who will use
+it, whether it will ship releases, whether others may reuse it and under which license, and what it
+will be built with. Suggest an answer where you can.
+
+Show me the steps that are left, in order, and change nothing until I say go. Then do the ones you
+are allowed to do. For each one that only I can do, such as a push to a long-lived branch, a setting
+or a merge, give me the exact command or the place to click, wait until I say it is done, and check
+that it worked.
+
+Write the pages about this repository from what I told you and what is in it, and leave out what
+neither tells you. End with what is done, what is left for me, and what you could not check.
+```
+
+### Find Template Drift
+
+```text
+Find where this repository has drifted from its template, https://github.com/tannergolden/template,
+so that I can decide what to bring back in line. Get a copy of the template's default branch outside
+this repository, and read its README first: it says which files are the same everywhere and what
+each repository makes its own. Change nothing.
+
+Go through every file the template holds. Whatever this repository has and the template lacks is its
+own, so leave it out. For each difference, look in the history, AGENTS.md and the documents for
+whether it was made on purpose.
+
+Give four lists: missing or behind here, changed on purpose with the reason, changed with no reason
+you can find, and better here and worth taking to the template. For each item in the first and
+third, say what bringing it across would change in practice and what it could break. End with what
+you would bring across, in order, and what you could not check.
+```
+
+### Catch Up With The Template
+
+```text
+Bring this repository back in line with its template, https://github.com/tannergolden/template,
+without losing anything that makes it its own. Get a copy of the template's default branch outside
+this repository, and read its README first: it says which files are the same everywhere and what
+each repository makes its own.
+
+Compare every file the template holds with the one here, and look in the history, AGENTS.md and the
+documents for what was changed on purpose. Show me each change you would make and what it could
+break, and each difference you would keep and why. Ask about any you cannot place. Change nothing
+until I say go.
+
+Then merge what is missing or behind into the files here, and never replace a whole file. Keep every
+line this repository added or changed on purpose. In pages about this repository, bring across
+layout only, never the template's words about itself. Leave alone whatever the template does not
+hold, and delete nothing because the template lacks it.
+
+It is done when the checks still pass and only the differences you listed to keep remain. Report
+what changed, what you kept, and what you did not check.
 ```
 
 ---
