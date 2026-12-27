@@ -51,11 +51,14 @@ A prompt that only one repository needs is in that repository's own `.agents/PRO
 
 ## 🗺️ Find A Prompt
 
-| Prompt                                            | Use it when                                                            | Changes files |
-| :------------------------------------------------ | :--------------------------------------------------------------------- | :------------ |
-| [Explain How This Works](#explain-how-this-works) | You are new here, back after a while, or asked how, why or what if     | No            |
-| [Where Does This Stand?](#where-does-this-stand)  | You want to know what is done, what is blocked, or whether it is ready | No            |
-| [Read This Run](#read-this-run)                   | A check, build, log or report needs explaining                         | No            |
+| Prompt                                                          | Use it when                                                            | Changes files |
+| :-------------------------------------------------------------- | :--------------------------------------------------------------------- | :------------ |
+| [Explain How This Works](#explain-how-this-works)               | You are new here, back after a while, or asked how, why or what if     | No            |
+| [Where Does This Stand?](#where-does-this-stand)                | You want to know what is done, what is blocked, or whether it is ready | No            |
+| [Read This Run](#read-this-run)                                 | A check, build, log or report needs explaining                         | No            |
+| [Compare Options And Recommend](#compare-options-and-recommend) | There is more than one way to go                                       | No            |
+| [Plan A Change](#plan-a-change)                                 | A change is large, risky or unclear                                    | No            |
+| [Find What Is Missing Or Next](#find-what-is-missing-or-next)   | You wonder what was missed or what to do next                          | No            |
 
 ---
 
@@ -106,6 +109,56 @@ fault its cause and the line that shows it. If one fault set off the others, say
 End with what to do now, in order, and anything the output cannot tell you.
 
 The output, if I pasted any:
+```
+
+---
+
+## 🧭 Decide
+
+### Compare Options And Recommend
+
+```text
+Help me decide between the options we are discussing. If it is not clear what I am deciding, what
+matters most to me, or what I have ruled out, ask me first. Ask one question at a time, each with
+the answer you would pick, and only what the repository cannot tell you. Stop asking once you could
+do the work without guessing.
+
+Show two to four options that would really work here, the simplest one and changing nothing included
+where they fit. For each, show how it would look in this repository, what it costs now and later,
+and how hard it is to undo. Check each fact you rely on, and mark any you could not check.
+
+Pick one, give the main reason, and say what would change your mind. Change nothing until I choose.
+```
+
+### Plan A Change
+
+```text
+Plan the change we have been discussing. If the result I want, the reason or the limits are not
+clear yet, or could be read two ways, ask me before you plan. Ask one question at a time, each with
+the answer you would pick, and only what the repository cannot tell you. Stop asking once you could
+do the work without guessing.
+
+Read what the change touches and how similar changes were made here. Change nothing yet.
+
+Give the approach in a few sentences and why it beats the main alternative. Then give the steps in
+order, each small enough to review alone, with the files it touches and the check that proves it.
+Then give the risks, how to undo it, and what you assumed. Stop there and wait for my go-ahead.
+```
+
+### Find What Is Missing Or Next
+
+```text
+Find what this repository is missing, and what is most worth doing next. Judge it by what it is for,
+as its files show, and by what a repository of its kind needs, such as clear documents, checks, a
+license and a way to report a vulnerability. If you cannot tell what it is for, ask me. Run its
+existing checks, and look at failing ones, unfinished work, open issues and notes left in the files.
+Change nothing.
+
+List at most seven things, most valuable first. For each, give the evidence, what goes wrong without
+it, how big the work is, and a request I could paste to have it done.
+
+Then say what it could have but does not need. If nothing important is missing, say that instead of
+filling the list.
 ```
 
 ---
