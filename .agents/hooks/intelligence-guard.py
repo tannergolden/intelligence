@@ -320,9 +320,11 @@ WINDOWS_RUNS_PIPED = re.compile(r"\|\s*(iex|invoke-expression)\b", re.I)
 WINDOWS_RUNS = re.compile(r"(?:^|[&({=])\s*(iex|invoke-expression)\b", re.I)
 
 # The guard's own files, from the home folder on, whether a script or a Claude Code plugin put them
-# there. Then the settings that run it, with what in them names it and what switches it off.
+# there, and the script that keeps them at the latest release. Then the settings that run it, with
+# what in them names it and what switches it off.
 GUARD_FILE = re.compile(
-    r"\.agents/hooks/intelligence-guard\.py|\.(copilot|grok)/hooks/intelligence\.json"
+    r"\.agents/(hooks/intelligence-guard\.py|setup/(install\.py|setup\.sh))"
+    r"|\.(copilot|grok)/hooks/intelligence\.json"
     r"|\.claude/plugins/(cache|synced)/(.+/)?universal(~\w+)?/.+"
 )
 HOOK_SETTINGS = re.compile(
@@ -332,7 +334,7 @@ HOOK_SETTINGS = re.compile(
 GUARD_HOMES = (
     *(".agents/hooks/intelligence-guard.py", ".copilot/hooks/intelligence.json"),
     *(".claude/settings.json", ".codex/hooks.json", ".gemini/config/hooks.json"),
-    ".grok/hooks/intelligence.json",
+    *(".grok/hooks/intelligence.json", ".agents/setup/setup.sh"),
 )
 NAMES_GUARD = re.compile(r'intelligence-guard|"universal@intelligence"')
 TURNS_OFF = re.compile(
@@ -1518,6 +1520,8 @@ def judge_taking_out(command: Command) -> Denial | None:
         if any(TURNS_OFF.search(word) for word in words):
             return keeps_guard("the command starts an agent with its hooks off")
     operands = [word for word in words if not word.startswith("-")]
+    if operands[-1:] == ["remove"] and any(is_guard(place(command.folder, w)) for w in operands):
+        return keeps_guard("the setup script would take the guard out")
     if program in REMOVES and any(holds_guard(command.folder, each) for each in operands):
         return keeps_guard(f"`{program}` here takes out the guard")
     written = list(command.outputs)
@@ -1528,9 +1532,13 @@ def judge_taking_out(command: Command) -> Denial | None:
     elif program in {"perl", "sed"} and any(re.match(r"-\w*i|--in-place", w) for w in words):
         written += operands
     for name in written:
-        if runs_guard(Path(os.path.normpath(moved(command.folder, name)))):
+        if runs_guard(place(command.folder, name)):
             return keeps_guard(f"the command writes over `{name}`, which the guard needs")
     return None
+
+
+def place(folder: Path, name: str) -> Path:
+    return Path(os.path.normpath(moved(folder, name)))
 
 
 def is_guard(path: Path) -> bool:
@@ -1545,7 +1553,7 @@ def runs_guard(path: Path) -> bool:
 
 def holds_guard(folder: Path, name: str) -> bool:
     """Whether a path is one of those files, or a folder in the home folder that holds one."""
-    path = Path(os.path.normpath(moved(folder, name)))
+    path = place(folder, name)
     if runs_guard(path):
         return True
     home, folder_name = Path.home().as_posix(), f"{path.as_posix()}/"

@@ -1,141 +1,142 @@
 #!/bin/sh
-# Install the universal rules, the skill, the prompts and the guard for Codex, Antigravity, Copilot and
-# Grok Build. Claude Code gets them from its plugin, so nothing of Claude Code's is touched.
+# Install the universal rules, the skill, the prompts and the guard for every agent on this machine, and
+# keep them at the latest release.
 #
-# For a cloud agent, paste this whole file into the setup script of its environment. On a computer, run
-# it as it is, and again for each release.
+# On a Mac, run it once with `sh setup.sh`. It then runs again every day at 9 am, or when the Mac next
+# wakes. For a cloud agent, paste this whole file at the end of the setup script of its environment.
+# `sh ~/.agents/setup/setup.sh remove` takes everything out again.
 #
-# It downloads one release, checks every file before it writes any, and keeps whatever else is in the
-# files it writes to. It always exits 0, because a setup script that fails can stop the session. When
-# the rules can't be installed, it leaves a notice in their place, so the agent says so before it works.
+# It takes full releases by itself, and only when the owner's own key signed the tag, so a stolen GitHub login
+# is not enough to reach this machine. That release's own install.py does the installing, so a pasted copy
+# of this file stays good until the key changes. It always exits 0, because a setup script that fails can
+# stop a cloud session. On a Mac a problem shows a notification. Anywhere else it leaves a notice where the
+# rules belong, so the agent says so before it works.
+set -eu
 
-command -v python3 > /dev/null || { echo 'universal rules: not installed, python3 is missing' >&2; exit 0; }
-python3 - <<'PY' || echo 'universal rules: the setup stopped early' >&2
-import hashlib
-import json
-import pathlib
-import shutil
-import subprocess
-import sys
+# The public half of the key that signs the release tags.
+SIGNER='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOZxsiq8CKg7wfSIljADrPSNxziBCt/JoyeRFsD09S0W'
+SOURCE='https://github.com/tannergolden/intelligence.git'
+# One tag to install in place of the latest release, such as a candidate to try: `sh setup.sh v1.1.0-rc.1`.
+WANTED="${1:-}"
+HERE="$HOME/.agents/setup"
+COPY="$HERE/intelligence.git"
+NAME='universal-rules'
+JOB="$HOME/Library/LaunchAgents/$NAME.plist"
+work=''
+problem='The setup stopped early'
 
-VERSION = "v1.0.0"
-# The SHA-256 of each file in that release, so a tag that is moved later changes nothing here.
-FILES = """\
-280ab773ec0fb5b6be6a25fb4f31244d9baa1a460a3ceade45cdd56fe75e5fc0  AGENTS.md
-8013aa14ddeb3c047cceaf617a84cf233cca8b9b0851a2a5febdb403dcda06b2  PROMPTS.md
-bc08f62afe6c4b1015e10b82013938d4df0235f3e3b1cc769fc21f7307031aaf  hooks/intelligence-guard.py
-7635574a756fd8cb29cf2b13904467b230f7befeff8a44e7c8a58828178a2088  skills/follow-the-standards/SKILL.md
-"""
-SOURCE = "https://raw.githubusercontent.com/tannergolden/intelligence"
-HOME = pathlib.Path.home()
-GUARD = HOME / ".agents/hooks/intelligence-guard.py"
-# Where each agent reads the rules that hold for every repository.
-RULES = (
-    ".codex/AGENTS.md",
-    ".copilot/copilot-instructions.md",
-    ".gemini/AGENTS.md",
-    ".grok/AGENTS.md",
-)
-START, END = "<!-- UNIVERSAL RULES: START -->", "<!-- UNIVERSAL RULES: END -->"
-NOTICE = f"""# The Universal Rules Are Missing
+leave_notice() {
+  for file in .claude/CLAUDE.md .codex/AGENTS.md .copilot/copilot-instructions.md .gemini/AGENTS.md; do
+    # The rules that are there already are better than a notice, even when they are old.
+    if grep -qs -e 'UNIVERSAL RULES: START' -e 'SEC-001' "$HOME/$file"; then continue; fi
+    mkdir -p "$(dirname "$HOME/$file")"
+    cat - "$HOME/$file" > "$HOME/$file.new" 2> /dev/null << 'NOTICE' || true
+<!-- UNIVERSAL RULES: START -->
+
+# The Universal Rules Are Missing
 
 This machine could not install your user's universal rules. Before any work, tell your user so. Then
-read the exact text of {SOURCE}/Release/.agents/AGENTS.md, not a summary, and follow it. If you can't
-open it, stop and ask your user to paste the rules."""
+read the exact text of https://raw.githubusercontent.com/tannergolden/intelligence/Release/.agents/AGENTS.md,
+not a summary, and follow it. If you can't open it, stop and ask your user to paste the rules.
 
+<!-- UNIVERSAL RULES: END -->
 
-def download(path, checksum):
-    address = f"{SOURCE}/{VERSION}/.agents/{path}"
-    call = ["curl", "-fsSL", "--retry", "2", "--max-time", "30", address]
-    data = subprocess.run(call, check=True, stdout=subprocess.PIPE).stdout
-    if hashlib.sha256(data).hexdigest() != checksum:
-        raise ValueError(f"{path} is not the file that was released")
-    return data
+NOTICE
+    mv "$HOME/$file.new" "$HOME/$file"
+  done
+}
 
+finish() {
+  [ -z "$work" ] || rm -rf "$work"
+  if [ -n "$problem" ]; then
+    echo "universal rules: $problem" >&2
+    if command -v osascript > /dev/null; then
+      osascript -e "display notification \"$problem\" with title \"Universal rules not updated\"" || true
+    else
+      leave_notice
+    fi
+  fi
+  exit 0
+}
+trap finish EXIT
 
-def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+stop() {
+  problem="$1"
+  exit 1
+}
 
+copy() {
+  git --git-dir="$COPY" "$@"
+}
 
-def put_rules(text, over_rules=True):
-    """Put the text between two markers in each agent's file, and keep the rest of the file."""
-    for name in RULES:
-        path = HOME / name
-        now = path.read_text("utf-8") if path.exists() else ""
-        if "SEC-001" in now and not over_rules:
-            continue
-        before, start, rest = now.partition(START)
-        _, end, after = rest.partition(END)
-        if start and not end:
-            raise ValueError(f"{path} has lost the line {END}")
-        if not start:
-            before, after = "", f"\n\n{now}" if now else "\n"
-        write(path, f"{before}{START}\n\n{text.strip()}\n\n{END}{after}".encode())
+if [ "$WANTED" = remove ]; then
+  python3 -I "$HERE/install.py" remove || stop 'Not everything could be removed'
+  if [ -e "$JOB" ]; then
+    rm "$JOB"
+    # Last, because it ends this script when the daily run is what started it.
+    launchctl bootout "gui/$(id -u)/$NAME" || true
+  fi
+  problem=''
+  exit 0
+fi
 
+for program in git python3 ssh-keygen; do
+  command -v "$program" > /dev/null || stop "$program is missing"
+done
+mkdir -p "$HERE"
+if ! { [ -d "$COPY" ] || git clone --quiet --bare "$SOURCE" "$COPY"; } ||
+  ! copy fetch --quiet --prune "$SOURCE" '+refs/tags/*:refs/tags/*'; then
+  # A Mac is often offline for a while, so only two weeks of it are worth a notification.
+  [ -e "$HERE/checked" ] || stop 'GitHub could not be read'
+  [ -z "$(find "$HERE/checked" -mtime +14)" ] || stop 'GitHub could not be read for two weeks'
+  echo 'universal rules: GitHub could not be read, the next run tries again' >&2
+  problem=''
+  exit 0
+fi
+touch "$HERE/checked"
 
-def guard_hooks():
-    """What runs the guard before a tool, in the form that each agent's documentation gives."""
-    # Codex trusts one exact command, so the Python named in it must not depend on who runs this.
-    system = pathlib.Path("/usr/bin/python3")
-    command = f'"{system if system.exists() else shutil.which("python3")}" "{GUARD}"'
-    hook = {"type": "command", "command": command, "timeout": 10}
+release="$WANTED"
+if [ -z "$WANTED" ]; then
+  have="$(cat "$HERE/version" 2> /dev/null || echo v0.0.0)"
+  release="$(copy tag --list --sort=-v:refname | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)" || true
+  release="${release:-v0.0.0}"
+  newest="$(printf '%s\n' "${have%%-*}" "$release" | tr -d v | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
+  if [ "v$newest" != "$release" ]; then
+    # A candidate somebody asked for stays until the release it became.
+    case "$have" in *-*) release="$have" ;; *) stop "The latest release is $release, older than $have here" ;; esac
+  fi
+  [ "$release" != v0.0.0 ] || stop 'There is no release yet'
+fi
 
-    def codex(settings):
-        groups = settings.setdefault("hooks", {}).setdefault("PreToolUse", [])
-        # Codex also knows a hook it trusts by its place in the list.
-        here = [place for place, group in enumerate(groups) if GUARD.name in json.dumps(group)]
-        place = here[0] if here else len(groups)
-        matcher = "^(Bash|apply_patch|Edit|Write|mcp__.*)$"
-        groups[place : place + 1] = [{"matcher": matcher, "hooks": [hook]}]
+# The tag's own text has to name it, so that an old release can't pose as a later one.
+[ "$(copy cat-file -t "refs/tags/$release" 2> /dev/null)" = tag ] || stop "$release is not signed"
+copy cat-file tag "refs/tags/$release" | sed '/^$/q' | grep -Fqx "tag $release" ||
+  stop "$release is another tag, renamed"
+printf 'owner namespaces="git" %s\n' "$SIGNER" > "$HERE/signers"
+copy -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile="$HERE/signers" \
+  verify-tag "$release" 2> /dev/null || stop "$release is not signed by the owner's key"
 
-    def antigravity(settings):
-        groups = [{"matcher": "*", "hooks": [hook]}]
-        settings.setdefault("intelligence", {})["PreToolUse"] = groups
+work="$(mktemp -d)"
+copy archive "refs/tags/$release" .agents | tar -x -f - -C "$work"
+python3 -I "$work/.agents/setup/install.py" "$release" || stop "$release could not be installed in full"
 
-    def copilot(settings):
-        entry = {"type": "command", "bash": command, "timeoutSec": 10}
-        settings.update(version=1, hooks={"PreToolUse": [entry]})
-
-    def grok(settings):
-        settings.update(hooks={"PreToolUse": [{"hooks": [hook]}]})
-
-    return {
-        ".codex/hooks.json": codex,
-        ".copilot/hooks/intelligence.json": copilot,
-        ".gemini/config/hooks.json": antigravity,
-        ".grok/hooks/intelligence.json": grok,
-    }
-
-
-def main():
-    lines = [line.split() for line in FILES.splitlines()]
-    files = {path: download(path, checksum) for checksum, path in lines}
-    put_rules(files.pop("AGENTS.md").decode())
-    for path, data in files.items():
-        write(HOME / ".agents" / path, data)
-
-    failed = False
-    for name, add in guard_hooks().items():
-        path = HOME / name
-        try:
-            settings = json.loads(path.read_text("utf-8")) if path.exists() else {}
-            add(settings)
-        except (AttributeError, TypeError, ValueError) as error:
-            print(f"universal rules: no guard in {path}: {error}", file=sys.stderr)
-            failed = True
-            continue
-        write(path, (json.dumps(settings, indent=2) + "\n").encode())
-    if not failed:
-        # Written last, so that whoever reads it knows the whole release is in place.
-        write(HOME / ".agents/setup/version", f"{VERSION}\n".encode())
-        print(f"universal rules: {VERSION} is installed")
-
-
-try:
-    main()
-except (OSError, ValueError, subprocess.CalledProcessError) as error:
-    print(f"universal rules: {error}", file=sys.stderr)
-    put_rules(NOTICE, over_rules=False)
-PY
-exit 0
+problem=''
+command -v launchctl > /dev/null || exit 0
+if ! launchctl print "gui/$(id -u)/$NAME" > /dev/null 2>&1; then
+  mkdir -p "$(dirname "$JOB")"
+  cat > "$JOB" << PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$NAME</string>
+  <key>ProgramArguments</key><array><string>/bin/sh</string><string>$HERE/setup.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>$HERE/setup.log</string>
+  <key>StandardErrorPath</key><string>$HERE/setup.log</string>
+</dict>
+</plist>
+PLIST
+  launchctl bootstrap "gui/$(id -u)" "$JOB" || stop 'The daily run could not be scheduled'
+fi
