@@ -8,6 +8,8 @@ and leaves the decision to the tool's own permissions. It never allows a call an
 
 It blocks, by the rule behind each:
 
+- SEC-001: a credential written into a command, a file or a message, and a credential store in the
+  home folder read, copied or printed
 - GIT-001: a commit whose author, or whose sign-off, would be an AI
 - OPS-001: a push that forces, deletes, or goes straight to a protected branch, and a merge of a
   pull request, whether through git, `gh`, GitHub's API or a GitHub tool
@@ -44,6 +46,12 @@ from pathlib import Path
 # and the arguments, which unwrap() lifts out.
 TOOL_KEYS = ("tool_name", "toolName")
 INPUT_KEYS = ("tool_input", "toolInput", "toolArgs")
+PATH_KEYS = {
+    *("AbsolutePath", "Path", "absolute_path", "filePath", "file_path", "path", "paths"),
+    *("target_file", "TargetFile"),
+}
+OLD_TEXT_KEYS = {"Target", "TargetContent", "oldString", "old_str", "old_string"}
+READING_TOOL = re.compile(r"read|view|grep|search|cat|open", re.I)
 COMMAND_KEYS = ("command", "CommandLine", "cmd")
 PATCH = "*** Begin Patch"  # how the patch starts that Codex sends where a command would be
 
@@ -203,6 +211,54 @@ CLOUD = {
     "vercel": r"rm|remove",
 }
 
+# Credentials with a shape of their own, by the name a denial gives them. It never repeats one.
+CREDENTIALS = {
+    "a GitHub token": r"\b(gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_\w{60,255})\b",
+    "an Anthropic key": r"\bsk-ant-[\w-]{32,}",
+    "an OpenAI key": r"\bsk-(proj|svcacct|admin)-[\w-]{40,}",
+    "an xAI key": r"\bxai-[A-Za-z0-9]{60,}",
+    "an AWS access key": r"\b(AKIA|ASIA)[0-9A-Z]{16}\b",
+    "a Slack token": r"\bxox[abposr]-[0-9A-Za-z-]{20,}",
+    "a Google API key": r"\bAIza[\w-]{35}\b",
+    "a Stripe live key": r"\b[rs]k_live_[0-9A-Za-z]{24,}",
+    "an npm token": r"\bnpm_[A-Za-z0-9]{36}\b",
+    "a PyPI token": r"\bpypi-AgEIcHlwaS5vcmc[\w-]{50,}",
+    "a GitLab token": r"\bglpat-[\w-]{20,}",
+    "a Hugging Face token": r"\bhf_[A-Za-z0-9]{34,}\b",
+    "a private key": r"-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----[\s\\nr\"']*[A-Za-z0-9+/]{40}",
+}
+CREDENTIALS = {name: re.compile(shape) for name, shape in CREDENTIALS.items()}
+FEWEST_CHARACTERS = 10  # a made-up key, as `ghp_xxxx`, repeats itself, and a real one does not
+
+# The files in the home folder that hold a login, and the folders that hold those files.
+STORE = re.compile(
+    r"\.ssh/(?!config|known_hosts|authorized_keys|environment$|rc$|conf\.d|hosts\.d|.*\.pub$).+"
+    r"|\.aws/(credentials|(sso|cli)/cache/.+)|\.azure/(msal_|accessTokens|service_principal).*"
+    r"|\.config/gcloud/((application_default_)?credentials\..+|access_tokens.*|legacy_cred.+)"
+    r"|\.config/(gh/hosts\.yml|git/credentials)|\.gnupg/private-keys-v1\.d/.+|\.docker/config\.json"
+    r"|\.(netrc|git-credentials|pypirc|npmrc|vault-token)|\.(cargo|gem|terraform\.d)/credentials.*"
+    r"|\.kube/config|\.codex/auth\.json|\.claude/\.credentials\.json|\.gemini/oauth_creds\.json"
+)
+STORE_FOLDERS = {
+    *(".ssh", ".aws", ".azure", ".gnupg/private-keys-v1.d", ".kube", ".docker"),
+    *(".config/gh", ".config/gcloud", ".config/git"),
+}
+# The programs that show a file, those whose first operand is a pattern, and those that copy.
+SHOWS = {
+    *("bat", "base64", "cat", "cut", "diff", "head", "hexdump", "less", "more", "nl", "od", "sort"),
+    *("strings", "tac", "tail", "tee", "xxd"),
+}
+SEARCHES = {"ag", "awk", "egrep", "fgrep", "gawk", "grep", "jq", "rg", "sed", "yq"}
+COPIES = {"cp", "install", "rsync", "scp"}
+COPY_VALUED = {"-e", "-F", "-i", "-J", "-l", "-o", "-P", "-S", "--exclude", "--include", "--rsh"}
+ARCHIVES = {"7z", "bsdtar", "gtar", "tar", "zip"}
+PRINTS_LOGIN = re.compile(
+    r"gh auth (token|status .*(-t|--show-token))|git credential(-\S+)? (fill|get)"
+    r"|aws .*configure (export-credentials|get \S*(secret_access_key|session_token))"
+    r"|gcloud .*auth .*print-(access|identity)-token|az account get-access-token"
+    r"|security find-(generic|internet)-password .*-[gw]|kubectl .*config view .*--raw"
+)
+
 # The variables that tell a hook manager to stand aside, with the values that do. None means any.
 HOOK_SWITCHES = {
     "HUSKY": {"0", "false"},
@@ -240,6 +296,7 @@ class Command:
     words: list[str]
     variables: dict[str, str]
     folder: Path
+    inputs: tuple[str, ...] = ()  # the files it reads through `<`
 
     @property
     def program(self) -> str:
@@ -428,9 +485,10 @@ def commands_in(line: str, folder: Path, nesting: int = 0) -> list[Command]:
 
 def opened(words: list[str], folder: Path, nesting: int) -> list[Command]:
     """One command without its wrappers, or the commands it hands to `sh -c` or `eval`."""
-    command = unwrapped(without_redirections(words), folder)
+    inputs = tuple(each for sign, each in zip(words, words[1:]) if sign == "<")
+    command = dataclasses.replace(unwrapped(without_redirections(words), folder), inputs=inputs)
     if not command.words:
-        return []
+        return [dataclasses.replace(command, words=["cat"])] if inputs else []
     arguments = command.words[1:]
     if command.program == "eval":
         return commands_in(" ".join(arguments), folder, nesting + 1)
@@ -487,9 +545,12 @@ def unwrapped(words: list[str], folder: Path) -> Command:
 
 def judge(call: Call) -> Denial | None:
     """Why this call is denied, or None to let it through."""
+    denial = judge_text(call.arguments)
+    if denial:
+        return denial
     line = command_line(call)
     if line is None:
-        return judge_github_tool(call.tool.lower(), call.arguments)
+        return judge_reading(call) or judge_github_tool(call.tool.lower(), call.arguments)
     commands = commands_in(line, call.folder)
     for command in commands:
         denial = judge_command(command)
@@ -501,6 +562,9 @@ def judge(call: Call) -> Denial | None:
 
 
 def judge_command(command: Command) -> Denial | None:
+    denial = judge_login(command)
+    if denial:
+        return denial
     if is_git(command):
         return judge_git(read_git(command))
     if command.program == "gh":
@@ -520,6 +584,119 @@ def value_after(words: list[str], options: tuple[str, ...]) -> str:
             elif word.startswith(f"{option}=" if option.startswith("--") else option):
                 found = word[len(option) :].lstrip("=") or found
     return found
+
+
+# --- Credentials ----------------------------------------------------------------------------------
+
+
+def texts(value: object) -> list[str]:
+    """Every piece of text in a call's arguments, but not the text that an edit takes away."""
+    if isinstance(value, str):
+        return [re.sub(r"(?m)^-.*", "", value) if value.lstrip().startswith(PATCH) else value]
+    if isinstance(value, dict):
+        return [t for key, each in value.items() if key not in OLD_TEXT_KEYS for t in texts(each)]
+    return [t for each in value for t in texts(each)] if isinstance(value, list) else []
+
+
+def judge_text(arguments: dict) -> Denial | None:
+    """A credential in anything the call writes, sends or runs."""
+    for text in texts(arguments):
+        for name, shape in CREDENTIALS.items():
+            for found in shape.finditer(text):
+                if len(set(found[0][-40:])) >= FEWEST_CHARACTERS and "EXAMPLE" not in found[0]:
+                    return Denial(
+                        "SEC-001",
+                        f"the call holds {name}",
+                        "Name the variable or the store it comes from instead. If you found it "
+                        "somewhere, tell your user where, and never what it is",
+                    )
+    return None
+
+
+def store_at(folder: Path, name: str, whole: bool = False, hidden: bool = True) -> str | None:
+    """The credential store a path leads to. With `whole`, a folder that holds one counts, and with
+    `hidden` so does the home folder, whose stores all sit in hidden folders."""
+    path, home = os.path.normpath(moved(folder, name)), os.path.normpath(Path.home())
+    if whole and hidden and Path(path) in {Path(home), *Path(home).parents}:
+        return "the home folder"
+    if not path.startswith(home + os.sep):
+        return None
+    inside = Path(path).relative_to(home).as_posix()
+    if STORE.fullmatch(inside):
+        return f"~/{inside}"
+    if whole and any(f"{each}/".startswith(f"{inside}/") for each in STORE_FOLDERS):
+        return f"~/{inside}"
+    return None
+
+
+def judge_login(command: Command) -> Denial | None:
+    """A command that shows, searches, copies or prints what a credential store holds."""
+    program, words = command.program, command.words[1:]
+    if PRINTS_LOGIN.match(" ".join([program, *words])[:2000]):
+        return Denial(
+            "SEC-001",
+            f"`{program}` here prints a login",
+            "Let the tool that owns the login use it, or ask your user",
+        )
+    names, whole, hidden, folder = list(command.inputs), False, True, command.folder
+    operands = [word for word in words if not word.startswith("-")]
+    if program in SHOWS:
+        names += operands
+    elif program in SEARCHES:
+        options = [word for word in words if word.startswith("-")]
+        has_pattern = any(re.match(r"-[ef]|--(regexp|file)\b", each) for each in options)
+        names += operands if has_pattern else operands[1:]
+        whole = program in {"rg", "ag"} or any(
+            re.match(r"-\w*[rR]|--(dereference-)?recursive", each) for each in options
+        )
+        hidden = program not in {"rg", "ag"} or any(
+            re.match(r"-uu|-\.|--(hidden|unrestricted)", each) for each in options
+        )
+        if whole and not operands[1:] and "grep" in program:
+            names.append(".")
+    elif program in COPIES:
+        given = [each for before, each in zip(["", *words], words) if before not in COPY_VALUED]
+        given = [each for each in given if not each.startswith("-")]
+        names += given if {"-t", "--target-directory"} & set(words) else given[:-1]
+        whole = True
+    elif program in ARCHIVES and (program in {"zip", "7z"} or creates_archive(words)):
+        whole = True
+        for before, each in zip(["", *words], words):
+            if before in {"-C", "--directory"}:
+                folder = moved(folder, each)
+            elif not each.startswith("-"):
+                names.append(str(moved(folder, each)))
+    store = next(filter(None, (store_at(folder, each, whole, hidden) for each in names)), None)
+    return opens(store) if store else None
+
+
+def creates_archive(words: list[str]) -> bool:
+    first = words[0] if words else ""
+    return bool(
+        re.fullmatch(r"-?[A-Za-z]*[cru][A-Za-z]*", first)
+        or {"--create", "--append", "--update"} & set(words)
+    )
+
+
+def judge_reading(call: Call) -> Denial | None:
+    """A tool that reads or searches files, aimed at a credential store."""
+    if not READING_TOOL.search(call.tool):
+        return None
+    whole = bool(re.search(r"grep|search", call.tool, re.I))
+    for key in PATH_KEYS & set(call.arguments):
+        for name in texts(call.arguments[key]):
+            store = store_at(call.folder, name, whole, hidden=False)
+            if store:
+                return opens(store)
+    return None
+
+
+def opens(store: str) -> Denial:
+    return Denial(
+        "SEC-001",
+        f"the call opens {store}, which holds logins",
+        "Leave it unread. Let the tool that owns the login use it, or ask your user",
+    )
 
 
 # --- Git ------------------------------------------------------------------------------------------
