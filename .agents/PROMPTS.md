@@ -69,6 +69,9 @@ A prompt that only one repository needs is in that repository's own `.agents/PRO
 | [Set Up A New Repository](#set-up-a-new-repository)               | You just made a repository from the template                            | Yes, after you say go  |
 | [Find Template Drift](#find-template-drift)                       | You want to see how far this has moved from the template                | No                     |
 | [Catch Up With The Template](#catch-up-with-the-template)         | You want the shared files brought up to date, and your own changes kept | Yes, after you say go  |
+| [Audit Everything](#audit-everything)                             | You want everything wrong with it found                                 | No                     |
+| [Review This Change](#review-this-change)                         | A change is ready, whoever or whatever made it                          | No                     |
+| [Write A Handoff Note](#write-a-handoff-note)                     | Someone else, or a new session, will carry on                           | No                     |
 
 ---
 
@@ -345,6 +348,59 @@ hold, and delete nothing because the template lacks it.
 
 It is done when the checks still pass and only the differences you listed to keep remain. Report
 what changed, what you kept, and what you did not check.
+```
+
+---
+
+## ✅ Check & Hand Over
+
+### Audit Everything
+
+```text
+Audit this repository, or the part we have been discussing. I want every real fault, not a sample.
+List the files in scope first, then read every one of them; if there are too many, read the riskiest
+first and say where you stopped. Run its checks. Change nothing.
+
+Look for what is wrong, unsafe, contradictory or untrue: faults in the code or settings, security
+holes, secrets in the files or history, claims in the documents that do not hold, and rules the
+repository breaks itself. Prove each finding with the file, the line, and what goes wrong in
+practice. Drop what you cannot prove, or list it apart as a suspicion.
+
+Report the faults, worst first, with its smallest fix. Leave out matters of taste. Never print a
+secret, only where it is. End with the files you read, the ones you did not, and an honest verdict,
+even if that is that little is wrong.
+```
+
+### Review This Change
+
+```text
+I am deciding whether to merge the change on this branch. Review it against the branch it will merge
+into, uncommitted work included. If there is none, review the last commit. Change nothing.
+
+Read the whole diff and the files around it. Look for wrong results, cases it misses, what it breaks
+elsewhere, security, and checks that were weakened, skipped or made to pass by special cases.
+Compare every claim in its description, commits or report with the proof, and run the checks
+yourself.
+
+Start with a verdict: merge, fix first, or rethink. Then list the findings, worst first, each with
+the file and line, an input or step that shows it, and the smallest fix. If you find nothing
+serious, say so, and do not add minor points to fill the list.
+```
+
+### Write A Handoff Note
+
+```text
+Write a note that lets someone, or an agent in a new session, carry on this work without asking me
+anything. Use this conversation, the branch and its commits, the uncommitted changes, any plan or
+notes kept here, and the results of the checks, which you run now. Put the note in your reply and
+create no file.
+
+Give the goal, what is done with its proof, what is left in order, and the exact next step. Include
+each decision and its reason, the limits I set that still hold, what was tried and did not work, and
+the questions still open.
+
+Say what you verified and what you only believe. Leave out secrets, personal details and anything
+the repository already says.
 ```
 
 ---
