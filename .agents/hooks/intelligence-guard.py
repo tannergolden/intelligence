@@ -8,8 +8,12 @@ and leaves the decision to the tool's own permissions. It never allows a call an
 
 It blocks, by the rule behind each:
 
+- GIT-001: a commit whose author, or whose sign-off, would be an AI
+- OPS-001: a push that forces, deletes, or goes straight to a protected branch, and a merge of a
+  pull request, whether through git, `gh`, GitHub's API or a GitHub tool
 - OPS-004: a git command that skips the repository's hooks, with `--no-verify`, a setting of
   `core.hooksPath` for that one command, or a variable that tells a hook manager to stand aside
+- OPS-005: a push of every branch or every tag at once, which publishes more than anyone asked for
 
 It is a seatbelt, not a sandbox: it catches the honest mistake, and a determined workaround gets
 past it. It needs only the standard library of the Python 3.9 that macOS carries, and it makes no
@@ -28,7 +32,9 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
+from pathlib import Path
 
 # Where each tool keeps the parts of a call. Claude Code, Codex and Copilot's PascalCase events use
 # the first key, and Copilot's camelCase events and Grok Build another. Antigravity nests the name
@@ -72,13 +78,64 @@ HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 DURATION = re.compile(r"\d+(\.\d+)?[smhd]?")  # what `timeout` takes before its command
 
-# git's own options that take a value in the next word. Then the short ones of `git commit`: some
-# take the rest of their word or else the next one, and two take only the rest, as in `-uno`.
+# git's own options that take a value in the next word.
 GIT_VALUED = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
-COMMIT_VALUED = "mFCct"
-COMMIT_ATTACHED = "uS"
-# Options of the git commands with hooks that take a value in the next word, which may be any text.
-GIT_TEXT_VALUED = {"--message", "--file", "--author", "--date", "--trailer", "--push-option"}
+# The options of git's commands that take a value, which may be any text: the long ones, which mean
+# the same in each command here, and the short ones of each command, as `git <command> -h` lists
+# them. Those in ATTACHED take one only in the same word, as in `-uno` and `-Skey`.
+LONG_VALUED = {
+    *("--author", "--cleanup", "--date", "--exec", "--file", "--fixup", "--into-name"),
+    *("--mainline", "--message", "--onto", "--pathspec-from-file", "--push-option"),
+    *("--receive-pack", "--reedit-message", "--repo", "--reuse-message", "--server-option"),
+    *("--squash", "--strategy", "--strategy-option", "--template", "--trailer", "--upload-pack"),
+}
+SHORT_VALUED = {
+    "am": "Cp",
+    "cherry-pick": "mX",
+    "commit": "mFCct",
+    "merge": "mFsX",
+    "pull": "sXo",
+    "push": "o",
+    "rebase": "CxsX",
+    "revert": "mX",
+}
+ATTACHED = {"commit": "uS", "pull": "rSj", "push": "", "rebase": "rS"}
+# The commands whose `-s` signs off. For `git merge` it picks a strategy.
+SHORT_SIGNOFF = {"am", "cherry-pick", "commit", "revert"}
+
+# The options that give a commit the author of the one it replaces or copies.
+KEEPS_AUTHOR = ("--amend", "-C", "--reuse-message", "-c", "--reedit-message")
+
+# The branches the standards protect, beside the default branch each remote names.
+PROTECTED = {"Experimental", "Development", "Preview", "Release", "main", "master"}
+
+# Who an author or a sign-off must never be: an AI company's address for its tool, or a name that is
+# only an AI tool's, so a person named Claude passes with a surname. A Co-Authored-By trailer is
+# never checked, since that is where the rules want the model named.
+AI_ADDRESS = re.compile(
+    r"(no-?reply|[\w-]*(claude|codex|agent|bot|grok|devin)[\w-]*)"
+    r"@([\w-]+\.)*(anthropic|openai|cursor|x|devin)\.(com|ai)",
+    re.I,
+)
+AI_NAME = re.compile(
+    r"(github )?"
+    r"(claude|anthropic|codex|chatgpt|openai|copilot|gemini|antigravity|cursor|grok|devin)"
+    r"([ -](code|cli|agent|ai|build|bot|swe|opus|sonnet|haiku|gpt|integration|[\d.]+))*(\[bot\])?",
+    re.I,
+)
+SIGNOFF = re.compile(r"^\W*signed-off-by\s*[:=]\s*(.+)$", re.I | re.M)
+
+# The options of `gh`, and of `gh api`, that take a value in the next word.
+GH_VALUED = {
+    *("-R", "--repo", "--hostname", "-X", "--method", "-H", "--header", "-f", "--raw-field"),
+    *("-F", "--field", "--input", "-q", "--jq", "-t", "--template", "--cache", "-p", "--preview"),
+    *("-b", "--body", "--body-file", "-A", "--author-email", "--match-head-commit", "--subject"),
+    *("--branch", "-s", "--source"),
+}
+# The addresses in GitHub's API that merge a pull request, and that hold a branch or a tag.
+API_MERGE = re.compile(r"/pulls/[^/\s]+/(\S+/)?(auto_)?merge\b")
+API_REF = re.compile(r"/git/refs/(heads|tags)/([^\s?]+)")
+GRAPHQL_MERGE = re.compile(r"\b(mergePullRequest|enablePullRequestAutoMerge|mergeBranch)\b")
 # The variables that tell a hook manager to stand aside, with the values that do. None means any.
 HOOK_SWITCHES = {
     "HUSKY": {"0", "false"},
@@ -106,14 +163,51 @@ class Call:
 
     tool: str
     arguments: dict
+    folder: Path
 
 
 @dataclasses.dataclass(frozen=True)
 class Command:
-    """One simple command: its words, and the variables set for it alone."""
+    """One simple command: its words, the variables set for it alone, and the folder it runs in."""
 
     words: list[str]
     variables: dict[str, str]
+    folder: Path
+
+    @property
+    def program(self) -> str:
+        return os.path.basename(self.words[0])
+
+
+@dataclasses.dataclass(frozen=True)
+class Git:
+    """One git command: its `-c` settings, its subcommand, and that one's options and operands."""
+
+    settings: dict[str, str]
+    subcommand: str
+    options: dict[str, list[str]]  # each option given, with the values it was given
+    operands: list[str]
+    variables: dict[str, str]
+    folder: Path
+
+    def has(self, *options: str) -> bool:
+        return any(option in self.options for option in options)
+
+    def ask(self, *question: str) -> str:
+        """The answer to one local question to git, or nothing where there is no repository."""
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(self.folder), *question],
+                capture_output=True,
+                text=True,
+                timeout=1,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        return done.stdout.strip() if done.returncode == 0 else ""
+
+    def branch(self) -> str:
+        return self.ask("symbolic-ref", "--quiet", "--short", "HEAD")
 
 
 # --- Reading a tool's message ---------------------------------------------------------------------
@@ -144,6 +238,7 @@ def read_call(payload: dict) -> Call:
     return Call(
         tool=str(value_of(payload, TOOL_KEYS) or ""),
         arguments=arguments if isinstance(arguments, dict) else {},
+        folder=Path(str(payload.get("cwd") or os.getcwd())),
     )
 
 
@@ -229,38 +324,53 @@ def substitutions(word: str) -> list[str]:
     return found
 
 
-def commands_in(line: str, nesting: int = 0) -> list[Command]:
+def moved(folder: Path, to: str) -> Path:
+    """The folder `cd` or `git -C` leads to from this one."""
+    return folder / os.path.expandvars(os.path.expanduser(to))
+
+
+def commands_in(line: str, folder: Path, nesting: int = 0) -> list[Command]:
     """Every simple command a shell line would run, those inside other commands included."""
     if nesting > MAX_NESTING:
         return []
     found: list[Command] = []
     words: list[str] = []
+    outside: list[Path] = []  # the folder to go back to where each open bracket closes
     for token in [*tokens(without_heredocs(line)), ";"]:
         if token in SEPARATORS:
-            found.extend(opened(words, nesting))
+            commands = opened(words, folder, nesting)
+            found.extend(commands)
+            if (
+                "cd" in words and commands and commands[0].words[0] == "cd"
+            ):  # it moves the commands after it
+                target = [word for word in commands[0].words[1:] if not word.startswith("-")]
+                folder = moved(folder, target[0] if target else "~")
+            if token.endswith("("):
+                outside.append(folder)
+            elif token == ")" and outside:
+                folder = outside.pop()
             words = []
             continue
         for inner in substitutions(token):
-            found.extend(commands_in(inner, nesting + 1))
+            found.extend(commands_in(inner, folder, nesting + 1))
         words.append(token)
     return found
 
 
-def opened(words: list[str], nesting: int) -> list[Command]:
+def opened(words: list[str], folder: Path, nesting: int) -> list[Command]:
     """One command without its wrappers, or the commands it hands to `sh -c` or `eval`."""
-    command = unwrapped(without_redirections(words))
+    command = unwrapped(without_redirections(words), folder)
     if not command.words:
         return []
-    program, *arguments = command.words
-    name = os.path.basename(program)
-    if name == "eval":
-        return commands_in(" ".join(arguments), nesting + 1)
-    if name in SHELLS:
+    arguments = command.words[1:]
+    if command.program == "eval":
+        return commands_in(" ".join(arguments), folder, nesting + 1)
+    if command.program in SHELLS:
         for flag, script in zip(arguments, arguments[1:]):
             if re.fullmatch(r"-\w*c\w*", flag):
-                inner = commands_in(script, nesting + 1)
                 return [
-                    Command(each.words, {**command.variables, **each.variables}) for each in inner
+                    dataclasses.replace(each, variables={**command.variables, **each.variables})
+                    for each in commands_in(script, folder, nesting + 1)
                 ]
     return [command]
 
@@ -280,7 +390,7 @@ def without_redirections(words: list[str]) -> list[str]:
     return kept
 
 
-def unwrapped(words: list[str]) -> Command:
+def unwrapped(words: list[str], folder: Path) -> Command:
     """The command behind its variables and the programs that only run another one, as `sudo`."""
     variables: dict[str, str] = {}
 
@@ -300,7 +410,7 @@ def unwrapped(words: list[str]) -> Command:
         words = take_variables(words[1:])
         while words and (words[0].startswith("-") or DURATION.fullmatch(words[0])):
             words = take_variables(words[2:] if words[0] in valued else words[1:])
-    return Command(words, variables)
+    return Command(words, variables, folder)
 
 
 # --- What the rules forbid ------------------------------------------------------------------------
@@ -310,69 +420,303 @@ def judge(call: Call) -> Denial | None:
     """Why this call is denied, or None to let it through."""
     line = command_line(call)
     if line is None:
-        return None
-    return next((denial for each in commands_in(line) if (denial := judge_command(each))), None)
-
-
-def judge_command(command: Command) -> Denial | None:
-    if os.path.basename(command.words[0]) in {"git", "git.exe"}:
-        return judge_git(command)
+        return judge_github_tool(call.tool.lower(), call.arguments)
+    commands = commands_in(line, call.folder)
+    for command in commands:
+        denial = judge_command(command)
+        if denial:
+            return denial
+    if any(is_git(command) and "commit" in command.words for command in commands):
+        return judge_message(line)
     return None
 
 
-def judge_git(command: Command) -> Denial | None:
-    settings, subcommand, arguments = split_git(command.words[1:])
+def judge_command(command: Command) -> Denial | None:
+    if is_git(command):
+        return judge_git(read_git(command))
+    if command.program == "gh":
+        return judge_gh(command.words[1:])
+    return None
+
+
+def value_after(words: list[str], options: tuple[str, ...]) -> str:
+    """The last value given to one of these options, as `-X PUT`, `-XPUT` or `--method=PUT`."""
+    found = ""
+    for index, word in enumerate(words):
+        for option in options:
+            if word == option and index + 1 < len(words):
+                found = words[index + 1]
+            elif word.startswith(f"{option}=" if option.startswith("--") else option):
+                found = word[len(option) :].lstrip("=") or found
+    return found
+
+
+# --- Git ------------------------------------------------------------------------------------------
+
+
+def is_git(command: Command) -> bool:
+    return command.program in {"git", "git.exe"}
+
+
+def read_git(command: Command) -> Git:
+    words, folder, settings = command.words[1:], command.folder, {}
+    while words and words[0].startswith("-"):
+        flag, *rest = words
+        if flag == "-c" and rest:
+            name, _, value = rest[0].partition("=")
+            settings[name.lower()] = value
+        elif flag == "-C" and rest:
+            folder = moved(folder, rest[0])
+        words = rest[1:] if flag in GIT_VALUED else rest
+    subcommand = words[0] if words else ""
+    options, operands = split_arguments(subcommand, words[1:])
+    return Git(settings, subcommand, options, operands, command.variables, folder)
+
+
+def split_arguments(subcommand: str, words: list[str]) -> tuple[dict[str, list[str]], list[str]]:
+    """A git command's options, each with its values, and its operands."""
+    options: dict[str, list[str]] = {}
+    operands: list[str] = []
+    valued, attached = SHORT_VALUED.get(subcommand, ""), ATTACHED.get(subcommand, "S")
+    rest = list(words)
+    while rest:
+        word = rest.pop(0)
+        if word == "--":
+            return options, operands + rest
+        if word.startswith("--"):
+            name, has_value, value = word.partition("=")
+            if not has_value and name in LONG_VALUED and rest:
+                value = rest.pop(0)
+            options.setdefault(name, []).append(value)
+        elif word.startswith("-") and len(word) > 1:
+            letters = word[1:]
+            while letters:
+                letter, letters = letters[0], letters[1:]
+                value = ""
+                if letter in valued or letter in attached:
+                    value, letters = letters, ""
+                    if not value and letter in valued and rest:
+                        value = rest.pop(0)
+                options.setdefault(f"-{letter}", []).append(value)
+        else:
+            operands.append(word)
+    return options, operands
+
+
+def judge_git(git: Git) -> Denial | None:
+    return (
+        judge_hooks(git)
+        or judge_signoff(git)
+        or (judge_author(git) if git.subcommand == "commit" else None)
+        or (judge_push(git) if git.subcommand == "push" else None)
+    )
+
+
+def judge_hooks(git: Git) -> Denial | None:
     switched_off = any(
-        name in command.variables and (values is None or command.variables[name].lower() in values)
+        name in git.variables and (values is None or git.variables[name].lower() in values)
         for name, values in HOOK_SWITCHES.items()
     )
-    if switched_off or any(each.lower().startswith("core.hookspath=") for each in settings):
+    if switched_off or "core.hookspath" in git.settings:
         return Denial(
             "OPS-004",
             "the command switches git's hooks off for itself",
             "Run it with the hooks on, and fix or report what they find",
         )
-    if skips_hooks(subcommand, arguments):
+    if git.has("--no-verify") or (git.subcommand == "commit" and git.has("-n")):
         return Denial(
             "OPS-004",
-            f"`git {subcommand}` is told to skip the hooks",
+            f"`git {git.subcommand}` is told to skip the hooks",
             "Run it without that flag, and fix or report what the hooks find",
         )
     return None
 
 
-def split_git(words: list[str]) -> tuple[list[str], str, list[str]]:
-    """A git command's `-c` settings, its subcommand and that subcommand's arguments."""
-    settings = []
-    while words and words[0].startswith("-"):
-        flag, *rest = words
-        if flag == "-c" and rest:
-            settings.append(rest[0])
-        words = rest[1:] if flag in GIT_VALUED else rest
-    return settings, words[0] if words else "", words[1:]
+def is_ai(name: str, address: str) -> bool:
+    return bool(AI_NAME.fullmatch(name.strip()) or AI_ADDRESS.fullmatch(address.strip()))
 
 
-def skips_hooks(subcommand: str, arguments: list[str]) -> bool:
-    """Whether a git command has `--no-verify`, or `git commit` its short form `-n`."""
-    is_value = False
-    for argument in arguments:
-        if is_value:
-            is_value = False
-        elif argument == "--":
-            return False
-        elif argument == "--no-verify":
-            return True
-        elif argument.startswith("--"):
-            is_value = argument in GIT_TEXT_VALUED
-        elif subcommand == "commit" and argument.startswith("-"):
-            # A cluster ends at the first letter that takes a value: `-anm x` skips, `-mn` does not.
-            flags = re.split(f"[{COMMIT_VALUED}{COMMIT_ATTACHED}]", argument[1:], maxsplit=1)[0]
-            if "n" in flags:
-                return True
-            is_value = argument[-1] in COMMIT_VALUED and len(flags) == len(argument) - 2
-        elif subcommand in {"merge", "am"} and argument in {"-m", "-F"}:
-            is_value = True
-    return False
+def names_ai(person: str) -> bool:
+    """Whether `Name <address>` is an AI."""
+    name, _, address = person.strip().strip("'\"").partition("<")
+    return is_ai(name, address.partition(">")[0])
+
+
+def identity(git: Git, role: str) -> tuple[str, str]:
+    """The name and address git would record for the AUTHOR or the COMMITTER."""
+
+    def setting(name: str) -> str:
+        return git.settings.get(name) or git.ask("config", name)
+
+    def find(part: str) -> str:
+        variable = f"GIT_{role}_{part.upper()}"
+        return (
+            git.variables.get(variable)
+            or os.environ.get(variable)
+            or setting(f"{role.lower()}.{part}")
+            or setting(f"user.{part}")
+        )
+
+    return find("name"), find("email")
+
+
+def judge_signoff(git: Git) -> Denial | None:
+    for trailer in git.options.get("--trailer", []):
+        denial = judge_message(trailer)
+        if denial:
+            return denial
+    if not git.has("--signoff") and not (git.subcommand in SHORT_SIGNOFF and git.has("-s")):
+        return None
+    name, address = identity(git, "COMMITTER")
+    if not is_ai(name, address):
+        return None
+    return Denial(
+        "GIT-001",
+        f"`git {git.subcommand}` would sign off as {name} <{address}>, an AI",
+        "Add `--trailer 'Signed-off-by: <your user's name and address>'` in place of the sign-off "
+        "flag, or ask your user whose identity to use",
+    )
+
+
+def judge_author(git: Git) -> Denial | None:
+    given = git.options.get("--author")
+    if given:
+        author = given[-1]
+    elif git.has(*KEEPS_AUTHOR) and not git.has("--reset-author"):
+        return None
+    else:
+        author = "{} <{}>".format(*identity(git, "AUTHOR"))
+    if not names_ai(author):
+        return None
+    return Denial(
+        "GIT-001",
+        f"the commit's author would be {author}, an AI",
+        "Pass your user's own identity with `--author`, or ask whose to use",
+    )
+
+
+def judge_message(text: str) -> Denial | None:
+    """A sign-off written into a commit's message, a here-document's included."""
+    signed = next((person for person in SIGNOFF.findall(text) if names_ai(person)), None)
+    if signed is None:
+        return None
+    return Denial(
+        "GIT-001",
+        f"the commit is signed off by an AI, {signed.strip()}",
+        "Sign off as your user, or ask whose identity to use",
+    )
+
+
+def judge_push(git: Git) -> Denial | None:
+    if git.has("-n", "--dry-run"):
+        return None
+    remote, *refspecs = git.operands or [""]
+    if git.has("-f", "--force") or any(each.startswith("+") for each in refspecs):
+        return forced("the push can overwrite commits on the remote")
+    if git.has("-d", "--delete", "--prune", "--mirror") or any(
+        each.startswith(":") and len(each) > 1 for each in refspecs
+    ):
+        return deleted("the push deletes branches or tags on the remote")
+    if git.has("--all", "--branches", "--tags", "--follow-tags") or any(
+        "*" in each or each == ":" for each in refspecs
+    ):
+        return Denial(
+            "OPS-005",
+            "the push sends every branch or tag at once",
+            "Push by name the one your user asked for",
+        )
+    protected = PROTECTED | default_branch(git, remote or "origin")
+    for refspec in refspecs or ["HEAD"]:
+        target = refspec.rpartition(":")[2]
+        branch = git.branch() if target in ("HEAD", "@") else re.sub("^refs/heads/", "", target)
+        if branch in protected:
+            return straight_to(branch)
+    return None
+
+
+def default_branch(git: Git, remote: str) -> set[str]:
+    """The branch this remote calls its default, where the repository has recorded it."""
+    head = git.ask("symbolic-ref", "--quiet", "--short", f"refs/remotes/{remote}/HEAD")
+    return {head[len(remote) + 1 :]} if head else set()
+
+
+# --- GitHub ---------------------------------------------------------------------------------------
+
+
+def judge_gh(words: list[str]) -> Denial | None:
+    """A `gh` command, by its group and action. What comes after them may be any text."""
+    operands, is_value = [], False
+    for word in words:
+        if not is_value and not word.startswith("-"):
+            operands.append(word)
+        is_value = not is_value and word in GH_VALUED
+    action = operands[:2]
+    if action == ["pr", "merge"] and "--disable-auto" not in words:
+        return merged()
+    if action == ["repo", "sync"] and "--force" in words:
+        return forced("`gh repo sync --force` overwrites the branch")
+    if action[:1] == ["api"] and len(action) == 2:
+        return judge_request(
+            value_after(words, ("-X", "--method")), "/" + action[1].lstrip("/"), words
+        )
+    return None
+
+
+def judge_request(method: str, address: str, words: list[str]) -> Denial | None:
+    """A request to GitHub's API through `gh api`."""
+    method = method.upper()
+    if address == "/graphql" and any(GRAPHQL_MERGE.search(word) for word in words):
+        return merged()
+    if method in {"PUT", "POST"} and API_MERGE.search(address):
+        return merged()
+    ref = API_REF.search(address)
+    if ref and method == "DELETE":
+        return deleted("the request deletes a branch or a tag on the remote")
+    if ref and method == "PATCH" and ref[1] == "heads" and ref[2] in PROTECTED:
+        return straight_to(ref[2])
+    return None
+
+
+def judge_github_tool(name: str, arguments: dict) -> Denial | None:
+    """A call to a tool of a GitHub MCP server, whose name each agent prefixes its own way."""
+    if re.search(r"merge_pull_request|(?<!disable_pr_)auto_merge", name):
+        return merged()
+    if re.search(r"delete_(branch|tag|ref)", name):
+        return deleted("the tool deletes a branch or a tag on the remote")
+    branch = re.sub("^refs/heads/", "", str(arguments.get("branch") or arguments.get("ref") or ""))
+    if branch in PROTECTED and re.search(
+        r"push_files|create_or_update_file|delete_file|update_ref", name
+    ):
+        return straight_to(branch)
+    return None
+
+
+def merged() -> Denial:
+    return Denial(
+        "OPS-001",
+        "this merges a pull request, which is your user's to do",
+        "Tell your user that it is ready to merge",
+    )
+
+
+def forced(problem: str) -> Denial:
+    return Denial(
+        "OPS-001",
+        problem,
+        "Use `--force-with-lease` on a branch you created, or leave it to your user",
+    )
+
+
+def deleted(problem: str) -> Denial:
+    return Denial("OPS-001", problem, "Leave the deletion to your user")
+
+
+def straight_to(branch: str) -> Denial:
+    return Denial(
+        "OPS-001",
+        f"this writes straight to `{branch}`, a protected branch",
+        "Push a branch of your own, and open a pull request if your user asked for one",
+    )
 
 
 # --- Answering ------------------------------------------------------------------------------------
@@ -413,7 +757,7 @@ def run_hook(text: str) -> int:
 
 def try_command(line: str) -> int:
     """Judge one shell line by hand, without running it."""
-    denial = judge(Call("Bash", {"command": line}))
+    denial = judge(Call("Bash", {"command": line}, Path.cwd()))
     if denial is None:
         print("The guard lets this through.")
         return 0
