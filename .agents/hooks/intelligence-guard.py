@@ -319,13 +319,11 @@ WINDOWS_FETCH = re.compile(
 WINDOWS_RUNS_PIPED = re.compile(r"\|\s*(iex|invoke-expression)\b", re.I)
 WINDOWS_RUNS = re.compile(r"(?:^|[&({=])\s*(iex|invoke-expression)\b", re.I)
 
-# The guard's own files, from the home folder on, whether a script or a Claude Code plugin put them
-# there, and the script that keeps them at the latest release. Then the settings that run it, with
-# what in them names it and what switches it off.
+# The guard's own files, from the home folder on, and the script that keeps them at the latest
+# release. Then the settings that run it, with what in them names it and what switches it off.
 GUARD_FILE = re.compile(
     r"\.agents/(hooks/intelligence-guard\.py|setup/(install\.py|setup\.sh))"
     r"|\.(copilot|grok)/hooks/intelligence\.json"
-    r"|\.claude/plugins/(cache|synced)/(.+/)?universal(~\w+)?/.+"
 )
 HOOK_SETTINGS = re.compile(
     r"(.*/)?\.(claude/settings(\.local)?\.json|codex/(config\.toml|hooks\.json)|copilot/.+\.json"
@@ -336,15 +334,11 @@ GUARD_HOMES = (
     *(".claude/settings.json", ".codex/hooks.json", ".gemini/config/hooks.json"),
     *(".grok/hooks/intelligence.json", ".agents/setup/setup.sh"),
 )
-NAMES_GUARD = re.compile(r'intelligence-guard|"universal@intelligence"')
+NAMES_GUARD = re.compile(r"intelligence-guard")
 TURNS_OFF = re.compile(
-    r'"disableAllHooks"\s*:\s*true|"universal@intelligence"\s*:\s*false'
-    r'|"intelligence"\s*:\s*\{[^{}]*"enabled"\s*:\s*false|^[ \t]*(features\.)?hooks\s*=\s*false',
+    r'"disableAllHooks"\s*:\s*true|"intelligence"\s*:\s*\{[^{}]*"enabled"\s*:\s*false'
+    r"|^[ \t]*(features\.)?hooks\s*=\s*false",
     re.M,
-)
-TAKES_OUT_PLUGIN = re.compile(
-    r"plugins? (disable|uninstall|remove|rm)( .*)? (universal(@\S+)?|-a|--all)( |$)"
-    r"|plugins? marketplace (remove|rm)( .*)? intelligence( |$)"
 )
 REMOVES = {"mv", "rm", "shred", "trash", "unlink"}
 
@@ -1511,12 +1505,10 @@ def judge_change(path: Path, before: str, after: str) -> Denial | None:
 
 
 def judge_taking_out(command: Command) -> Denial | None:
-    """A command that deletes, moves or writes over the guard or the settings that run it, removes
-    its plugin, or starts an agent with hooks off."""
+    """A command that deletes, moves or writes over the guard or the settings that run it, or starts
+    an agent with hooks off."""
     program, words = command.program, command.words[1:]
     if program in {"claude", "codex"}:
-        if TAKES_OUT_PLUGIN.match(" ".join(words)[:2000]):
-            return keeps_guard("the command takes out the plugin that holds the guard")
         if any(TURNS_OFF.search(word) for word in words):
             return keeps_guard("the command starts an agent with its hooks off")
     operands = [word for word in words if not word.startswith("-")]

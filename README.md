@@ -37,13 +37,9 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
   in every repository, such as opening a pull request, reviewing a change or releasing a version.
 - **[The guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule forbids before
   it runs, such as a forced push, a deleted home folder or a key written into a file.
-- **[The hooks](.agents/hooks/hooks.json)** give Claude Code the rules as each session starts, and
-  run the guard before each of its tools.
-- **[The plugin](.claude-plugin/marketplace.json)** carries the rules, the skill and the hooks to
-  Claude Code, from the release it names. That is `v1.0.0`, so nothing installs until it is out.
 - **[The setup script](.agents/setup/setup.sh)** installs all of it for Claude Code, Codex, Copilot,
   Antigravity and Grok Build, as plain files. It takes the latest release that the owner signed, and
-  a Mac runs it again every day. It waits for `v1.0.0` too.
+  a Mac runs it again every day. It finds nothing to install until `v1.0.0` is out.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.

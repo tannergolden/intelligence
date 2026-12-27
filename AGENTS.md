@@ -84,8 +84,6 @@ the documents: Content Checks does that on the pull request.
   has approved that exact command, and skips a changed one until they approve it again.
 - **Change the key in `.agents/setup/setup.sh` in a release that the old key still signs.** Every
   Mac then takes the change by itself, and a pasted copy has to be pasted again.
-- **Move the tag in `.claude-plugin/marketplace.json` only once that release is published.** Claude
-  Code installs what the tag holds, and a tag that isn't there yet stops every install.
 - **List a part in the README in the pull request that adds it**, and never before.
 
 ---

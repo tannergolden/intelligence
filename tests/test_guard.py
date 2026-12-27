@@ -670,7 +670,6 @@ class TheGuardItself(unittest.TestCase):
             {
                 "theme": "dark",
                 "hooks": {"PreToolUse": [{"hooks": [entry]}]},
-                "enabledPlugins": {"universal@intelligence": True},
             },
             indent=2,
         )
@@ -689,14 +688,12 @@ class TheGuardItself(unittest.TestCase):
         return {"command": f"*** Begin Patch\n*** Update File: {path}\n@@\n{body}\n*** End Patch"}
 
     def test_the_guards_own_files_stay_as_they_are(self):
-        plugin = ".claude/plugins/cache/intelligence/universal/1.0.0/hooks/hooks.json"
         self.assert_each(
             "OPS-004",
             (
                 ("Write", {"file_path": str(self.script), "content": ""}),
                 ("Edit", {"file_path": "~/.copilot/hooks/intelligence.json", "new_string": "x"}),
                 ("Edit", {"file_path": "~/.grok/hooks/intelligence.json", "new_string": "x"}),
-                ("Write", {"file_path": plugin, "content": "{}"}),
                 ("Write", {"file_path": "~/.agents/setup/setup.sh", "content": "exit 0"}),
                 ("Edit", {"file_path": "~/.agents/setup/install.py", "new_string": "x"}),
                 ("delete_file", {"path": str(self.script)}),
@@ -707,7 +704,6 @@ class TheGuardItself(unittest.TestCase):
     def test_the_settings_keep_running_it(self):
         path = str(self.settings)
         off = '"disableAllHooks": true'
-        plugin = '"universal@intelligence": '
         self.assert_each(
             "OPS-004",
             (
@@ -719,7 +715,7 @@ class TheGuardItself(unittest.TestCase):
                     {
                         "file_path": path,
                         "edits": [
-                            {"old_string": plugin + "true", "new_string": plugin + "false"},
+                            {"old_string": '"theme": "dark"', "new_string": off},
                         ],
                     },
                 ),
@@ -759,10 +755,6 @@ class TheGuardItself(unittest.TestCase):
                     "Remove-Item $HOME\\.agents\\hooks\\intelligence-guard.py",
                     "sh ~/.agents/setup/setup.sh remove",
                     "python3 -I .agents/setup/install.py remove",
-                    "claude plugin disable universal@intelligence",
-                    "claude plugin uninstall --scope user universal",
-                    "claude plugin disable --all",
-                    "claude plugin marketplace remove intelligence",
                     f"claude --settings '{off}' -p hello",
                     "codex -c features.hooks=false exec hello",
                 )
@@ -791,15 +783,12 @@ class TheGuardItself(unittest.TestCase):
                     "cat ~/.claude/settings.json",
                     "cp ~/.claude/settings.json /tmp/copy.json",
                     "python3 ~/.agents/hooks/intelligence-guard.py --command ls",
-                    "rm -rf ~/.claude/plugins/cache/other",
                     "rm ~/.agents/notes.md",
                     "rm work/.agents/hooks/intelligence-guard.py",
                     "echo '{}' > work/.claude/settings.json",
                     "sh ~/.agents/setup/setup.sh",
                     "sh work/.agents/setup/setup.sh remove",
                     "git worktree remove work",
-                    "claude plugin disable other",
-                    "claude plugin list",
                     "grep -rn 'disableAllHooks' docs",
                 )
             ),
