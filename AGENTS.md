@@ -74,13 +74,16 @@ the documents: Content Checks does that on the pull request.
 - **Give each thing the guard blocks a test for what it stops and one for what it lets through.** A
   guard that stops ordinary work gets switched off. Add it to the list at the top of the script and
   to the last column of [Rules](docs/references/Rules.md).
-- **Keep the guard to Python 3.9 and the standard library**, since macOS carries nothing later.
+- **Keep the guard and `install.py` to Python 3.9 and the standard library**, since macOS carries
+  nothing later.
 - **Write what is in `.agents/` for every repository.** A fact about one repository belongs in its
   own `AGENTS.md`.
-- **After changing a file the setup script installs, change its checksum in
-  `.agents/setup/setup.sh`.** The test that then fails prints the lines to put there.
-- **Set `VERSION` in `.agents/setup/setup.sh` to the next release before its tag is signed.** The
-  script installs what that tag holds, checked against the checksums beside it.
+- **Keep `.agents/setup/install.py` where it is, and have it take a release's tag or `remove`.** A
+  `setup.sh` that somebody pasted long ago still runs it from the latest release.
+- **Keep the path of the guard and the command that runs it.** Codex runs a hook only once its user
+  has approved that exact command, and skips a changed one until they approve it again.
+- **Change the key in `.agents/setup/setup.sh` in a release that the old key still signs.** Every
+  Mac then takes the change by itself, and a pasted copy has to be pasted again.
 - **Move the tag in `.claude-plugin/marketplace.json` only once that release is published.** Claude
   Code installs what the tag holds, and a tag that isn't there yet stops every install.
 - **List a part in the README in the pull request that adds it**, and never before.

@@ -41,8 +41,9 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
   run the guard before each of its tools.
 - **[The plugin](.claude-plugin/marketplace.json)** carries the rules, the skill and the hooks to
   Claude Code, from the release it names. That is `v1.0.0`, so nothing installs until it is out.
-- **[The setup script](.agents/setup/setup.sh)** installs the same things for Codex, Antigravity,
-  Copilot and Grok Build, on a computer or in a cloud environment. It waits for `v1.0.0` too.
+- **[The setup script](.agents/setup/setup.sh)** installs all of it for Claude Code, Codex, Copilot,
+  Antigravity and Grok Build, as plain files. It takes the latest release that the owner signed, and
+  a Mac runs it again every day. It waits for `v1.0.0` too.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
