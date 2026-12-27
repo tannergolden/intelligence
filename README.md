@@ -36,7 +36,9 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
 - **[The skill](.agents/skills/follow-the-standards/SKILL.md)** gives the steps for jobs that come up
   in every repository, such as opening a pull request, reviewing a change or releasing a version.
 - **[The guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule forbids before
-  it runs. So far it stops an agent from skipping a repository's hooks. No agent runs it yet.
+  it runs, such as a forced push, a deleted home folder or a key written into a file.
+- **[The hooks](.agents/hooks/hooks.json)** give Claude Code the rules as each session starts, and
+  run the guard before each of its tools. No agent has them yet.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
