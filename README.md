@@ -29,6 +29,9 @@ each one follows and the prompts that work anywhere. All of it lives in `.agents
 
 Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and links here.
 
+- **[The universal rules](.agents/AGENTS.md)** bind each agent in every repository. A repository's
+  own rules win over them, except where the page says that nothing does.
+
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
 
