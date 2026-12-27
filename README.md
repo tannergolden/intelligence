@@ -1,21 +1,21 @@
 <!--
-title: '🧩 REPOSITORY TEMPLATE'
-description: 'The starting point for every repository on this account: the root files each one holds and the callers that run the shared workflows. Read it before you make a repository from this template, then rewrite it for that repository.'
+title: '🧠 INTELLIGENCE'
+description: 'The home of what every AI agent on this account shares: the universal rules, the prompts and how each agent receives them. Read it to see what belongs here, and where the delivery is going.'
 type: index
-keywords: [starter, scaffold, use this template, root files, callers, shared workflows]
+keywords: [AI agents, universal rules, universal prompts, AGENTS.md, skills, delivery]
 -->
 
 <!-- markdownlint-disable MD041 -->
 
 <div align="center">
 
-# 🧩 REPOSITORY TEMPLATE
+# 🧠 INTELLIGENCE
 
 <a name="top"></a>
 
-**The files every repository on this account starts with.**
+**One set of instructions for every AI agent, in every repository.**
 
-_Every repository starts from the same place._
+_Written once, followed everywhere._
 
 </div>
 
@@ -23,110 +23,41 @@ _Every repository starts from the same place._
 
 ## 💡 What It Is
 
-This template holds only what every repository on this account needs, whatever its language:
+This repository is the one home for what every AI agent on this account shares, such as the rules
+each one follows and the prompts that work anywhere. All of it lives in `.agents/`, the way
+`.github` keeps GitHub's defaults in one place. What is about this repository alone stays outside.
 
-- **The root files**: `.editorconfig`, `.gitattributes`, `.gitignore`, `CODEOWNERS` and this README.
-- **A blank [`AGENTS.md`](AGENTS.md)**, the layout for what AI agents must know about one repository.
-  It sets no rules of its own.
-- **A blank [`.agents/PROMPTS.md`](.agents/PROMPTS.md)**, the layout for prompts that only one
-  repository needs. It holds none.
-- **The callers** in `.github/workflows/`, which run the shared workflows in
-  [`.github`](https://github.com/tannergolden/.github) at a release's version tag.
-- **Dependabot's settings**, which raise those tags to each later release.
-- **The groups for release notes**, in `.github/release.yml`.
-- **A [docs index](docs/README.md)** for the repository's own pages, and an empty folder for its
-  [research reports](docs/research/README.md).
+Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and links here.
 
-Everything else comes from elsewhere. `.github` serves the code of conduct, the contributing,
-security and support guides, and the issue, discussion and pull request forms. A repository made
-from this template uses them with nothing to copy.
+> [!NOTE]
+> The first version is being built on `Experimental`. A part is listed on this page once it is here.
 
 ---
 
-## 🚀 Quick Start
+## 🔭 Where This Is Going
 
-A repository starts on `Experimental`, and moves to `Development` once its first version works.
+`AGENTS.md` works because AI providers settled on it: an agent reads it with no setup. No such
+standard exists yet for shared rules, prompts and skills, so each agent needs its own way to
+receive them.
 
-1. **Make the repository.** Choose **Use this template**, then **Create a new repository**, and
-   leave **Include all branches** off. Branches copied from a template share no history, so no pull
-   request could join them. Keep the first commit GitHub writes, since it holds these files.
-2. **Cut the long-lived branches** from that commit, in a fresh clone, before anything is merged:
-
-   ```bash
-   git push origin HEAD:refs/heads/Experimental HEAD:refs/heads/Development HEAD:refs/heads/Preview HEAD:refs/heads/Release
-   ```
-
-3. **Make `Experimental` the default branch**, in the repository's settings.
-4. **Apply the account's settings.** Run the
-   [Repository Settings Workflow](https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md)
-   from `.github` with only this repository named, first to report and then to apply. It sets the
-   rulesets and creates the labels the callers use. Its summary lists what to set by hand.
-5. **Apply them once more** in a public repository, after CodeQL's first analysis has finished.
-   Until then, a serious CodeQL alert does not block a merge.
-6. **Rewrite this README** in the first pull request: what the repository does, where to get help,
-   and the commands that set it up, lint, test and build it. In the same pull request, fill in
-   [`AGENTS.md`](AGENTS.md) and [`.agents/PROMPTS.md`](.agents/PROMPTS.md), and make the changes
-   [Fitting It To The Repository](#-fitting-it-to-the-repository) lists.
-7. **Build there.** Once the first version works, promote `Experimental` into `Development` by pull
-   request, then make `Development` the default branch. That promotion happens once.
-
-[Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md)
-says what each branch is for.
-
----
-
-## 🔧 Fitting It To The Repository
-
-- **To grant a license**, add a `LICENSE` file and pass its SPDX identifier, such as `MIT`, as
-  `expected-license` in both `pull-request.yml` and `push.yml`. Then change the License section and
-  the footer of the README, which say all rights are reserved.
-- **For a private repository**, remove the `dependency-review` job from `pull-request.yml`, since
-  GitHub cannot run it there. The daily `cron` in `schedule.yml` may name one day of the week
-  instead, to save Actions minutes. Undo both on every long-lived branch before it goes public.
-- **For a repository that never releases**, remove `release-tag.yml` and `.github/release.yml`. Pass
-  `release-label: ''` to `issue-status` in both `tracking.yml` and `schedule.yml`, or each fixed
-  issue waits for a release that never comes.
-- **For a repository with code**, add a workflow of its own beside the callers for its `lint`,
-  `test` and `build` jobs, and an entry in `.github/dependabot.yml` for its packages. Apply the
-  settings again once that workflow is on the default branch, so its jobs are required.
-
-[Calling The Workflows](https://github.com/tannergolden/.github/blob/HEAD/docs/distribution/Calling-The-Workflows.md)
-explains each caller, and every input it can pass.
-
----
-
-## 🪞 Keeping In Step
-
-A repository takes nothing from a later change here, so it falls behind until someone brings the
-change across. This table says what is the same in every repository, and what each one makes its own:
-
-| File                                                             | The same everywhere                                                                     | Each repository's own                                                                                     |
-| :--------------------------------------------------------------- | :-------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| `.editorconfig`, `.gitattributes`, `.gitignore`                  | Every line here                                                                         | Lines for its own languages, file types and build output, added below                                     |
-| `CODEOWNERS`                                                     | The owner's line                                                                        | More owners, once it has them                                                                             |
-| Callers in `.github/workflows/`                                  | The names, events, permissions and jobs, and the release each call pins, or a later one | The inputs under `with:`, and what [Fitting It To The Repository](#-fitting-it-to-the-repository) changes |
-| `.github/dependabot.yml`                                         | The `github-actions` entry                                                              | An entry for each kind of package it uses                                                                 |
-| `.github/release.yml`                                            | All of it, where the repository releases                                                | Nothing                                                                                                   |
-| `docs/research/README.md`                                        | All but the list of reports                                                             | Its reports                                                                                               |
-| `README.md`, `docs/README.md`, `AGENTS.md`, `.agents/PROMPTS.md` | The layout                                                                              | Every word that describes the repository                                                                  |
-
-Anything a repository holds that this template does not is its own, and is never a difference to
-remove.
+**Once AI providers settle on a standard for this, this repository will switch to it.** The aim is
+delivery that is as seamless and automatic as possible: publish a release, and every agent has it.
+That is why everything shared here is a plain file. Only the parts that deliver those files would
+change.
 
 ---
 
 ## 📚 Documentation
 
 The [documentation](docs/README.md) says how each part of this repository works, and links to the
-standard behind it. [Prompts](.agents/PROMPTS.md) holds ready-made requests to give an AI agent for
-work that only this repository has.
+standard behind it.
 
 ---
 
 ## 💬 Getting Help
 
 - **Ask a question or suggest a change** in this repository's
-  [Discussions](https://github.com/tannergolden/template/discussions), as the
+  [Discussions](https://github.com/tannergolden/intelligence/discussions), as the
   [support guide](https://github.com/tannergolden/.github/blob/HEAD/.github/SUPPORT.md) says.
 - **Report a vulnerability privately**, as the
   [security policy](https://github.com/tannergolden/.github/blob/HEAD/.github/SECURITY.md) says,
@@ -137,19 +68,16 @@ work that only this repository has.
 
 ## 🔖 Releases
 
-This template has no releases, and nothing is promoted past `Development` unless it ships something.
-**Use this template** copies the default branch as it stands, and a repository
-takes nothing from a later change.
-
-A repository made from it that does ship something keeps `release-tag.yml` and follows
-[Releases & Versioning](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md).
+Nothing is released yet. Releases will follow
+[Releases & Versioning](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md),
+so an agent can be given one fixed version.
 
 ---
 
 ## ✅ Checks
 
-Nothing here is installed, built or run, so there is no command to run before a push. The callers
-run the shared checks on each pull request.
+Nothing here is installed, built or run yet, so there is no command to run before a push. The
+callers in `.github/workflows/` run the account's shared checks on each pull request.
 
 ---
 
@@ -164,14 +92,14 @@ still view and fork this public repository, as GitHub's page _Licensing a reposi
 
 - [Repository Defaults](https://github.com/tannergolden/.github): the community files and shared
   workflows behind every repository.
-- [Callers](https://github.com/tannergolden/.github/blob/HEAD/docs/references/Callers.md): what each
-  caller runs, and what it grants.
+- [Repository Template](https://github.com/tannergolden/template): the files this repository started
+  from.
 
 ---
 
 <div align="center">
 
-**Start here, and add only what the repository needs.**
+**Change it here, and every agent follows.**
 
 [↑ Back to Top](#top)
 
