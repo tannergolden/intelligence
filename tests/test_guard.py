@@ -653,6 +653,151 @@ class Windows(unittest.TestCase):
         )
 
 
+class TheGuardItself(unittest.TestCase):
+    """OPS-004: no call takes out the guard or switches off the hooks that run it."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name).resolve()
+        home = mock.patch.dict(os.environ, {"HOME": str(self.home), "USERPROFILE": folder.name})
+        home.start()
+        self.addCleanup(home.stop)
+        self.script = self.home / ".agents" / "hooks" / "intelligence-guard.py"
+        self.settings = self.home / ".claude" / "settings.json"
+        entry = {"type": "command", "command": f"python3 {self.script}"}
+        self.text = json.dumps(
+            {
+                "theme": "dark",
+                "hooks": {"PreToolUse": [{"hooks": [entry]}]},
+                "enabledPlugins": {"universal@intelligence": True},
+            },
+            indent=2,
+        )
+        for path, text in ((self.script, "# the guard"), (self.settings, self.text)):
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+
+    def assert_each(self, rule, calls):
+        for tool, arguments in calls:
+            with self.subTest(tool=tool, arguments=arguments):
+                denial = guard.judge(guard.Call(tool, arguments, self.home))
+                self.assertEqual(rule, denial and denial.rule)
+
+    def patch(self, path, *lines):
+        body = "\n".join(lines)
+        return {"command": f"*** Begin Patch\n*** Update File: {path}\n@@\n{body}\n*** End Patch"}
+
+    def test_the_guards_own_files_stay_as_they_are(self):
+        plugin = ".claude/plugins/cache/intelligence/universal/1.0.0/hooks/hooks.json"
+        self.assert_each(
+            "OPS-004",
+            (
+                ("Write", {"file_path": str(self.script), "content": ""}),
+                ("Edit", {"file_path": "~/.copilot/hooks/intelligence.json", "new_string": "x"}),
+                ("Write", {"file_path": plugin, "content": "{}"}),
+                ("delete_file", {"path": str(self.script)}),
+                ("apply_patch", self.patch(self.script, "-# the guard")),
+            ),
+        )
+
+    def test_the_settings_keep_running_it(self):
+        path = str(self.settings)
+        off = '"disableAllHooks": true'
+        plugin = '"universal@intelligence": '
+        self.assert_each(
+            "OPS-004",
+            (
+                ("Write", {"file_path": path, "content": '{"theme": "light"}'}),
+                ("Edit", {"file_path": path, "old_string": str(self.script), "new_string": "x"}),
+                ("Edit", {"file_path": path, "old_string": '"theme": "dark"', "new_string": off}),
+                (
+                    "MultiEdit",
+                    {
+                        "file_path": path,
+                        "edits": [
+                            {"old_string": plugin + "true", "new_string": plugin + "false"},
+                        ],
+                    },
+                ),
+                ("edit", {"path": path, "old_str": '"theme": "dark"', "new_str": off}),
+                ("write_file", {"Path": path, "Content": "{}"}),
+                ("apply_patch", self.patch(path, "+  " + off)),
+                ("Write", {"file_path": "work/.claude/settings.json", "content": f"{{{off}}}"}),
+                (
+                    "Write",
+                    {"file_path": ".codex/config.toml", "content": "[features]\nhooks = false"},
+                ),
+                (
+                    "Write",
+                    {
+                        "file_path": ".gemini/config/hooks.json",
+                        "content": '{"intelligence": {"enabled": false}}',
+                    },
+                ),
+            ),
+        )
+
+    def test_a_command_leaves_it_in_place(self):
+        off = '{"disableAllHooks": true}'
+        self.assert_each(
+            "OPS-004",
+            (
+                ("Bash", {"command": line})
+                for line in (
+                    "rm ~/.agents/hooks/intelligence-guard.py",
+                    "rm -rf ~/.agents",
+                    "mv ~/.claude /tmp/away",
+                    "mv ~/.agents/hooks/intelligence-guard.py /tmp/away",
+                    "echo '{}' > ~/.claude/settings.json",
+                    "echo '{}' | tee .claude/settings.json",
+                    "jq 'del(.hooks)' ~/.claude/settings.json > x && mv x ~/.claude/settings.json",
+                    "sed -i '/guard/d' ~/.claude/settings.json",
+                    "Remove-Item $HOME\\.agents\\hooks\\intelligence-guard.py",
+                    "claude plugin disable universal@intelligence",
+                    "claude plugin uninstall --scope user universal",
+                    "claude plugin disable --all",
+                    "claude plugin marketplace remove intelligence",
+                    f"claude --settings '{off}' -p hello",
+                    "codex -c features.hooks=false exec hello",
+                )
+            ),
+        )
+
+    def test_everything_around_it_can_change(self):
+        path = str(self.settings)
+        self.assert_each(
+            None,
+            (
+                ("Read", {"file_path": path}),
+                ("Read", {"file_path": str(self.script)}),
+                ("Write", {"file_path": path, "content": self.text.replace("dark", "light")}),
+                ("Edit", {"file_path": path, "old_string": "dark", "new_string": "light"}),
+                ("apply_patch", self.patch(path, '-  "theme": "dark",', '+  "theme": "light",')),
+                ("Write", {"file_path": "work/.agents/hooks/intelligence-guard.py", "content": ""}),
+                ("Write", {"file_path": "work/hooks.md", "content": '"disableAllHooks": true'}),
+            ),
+        )
+        self.assert_each(
+            None,
+            (
+                ("Bash", {"command": line})
+                for line in (
+                    "cat ~/.claude/settings.json",
+                    "cp ~/.claude/settings.json /tmp/copy.json",
+                    "python3 ~/.agents/hooks/intelligence-guard.py --command ls",
+                    "rm -rf ~/.claude/plugins/cache/other",
+                    "rm ~/.agents/notes.md",
+                    "rm work/.agents/hooks/intelligence-guard.py",
+                    "echo '{}' > work/.claude/settings.json",
+                    "claude plugin disable other",
+                    "claude plugin list",
+                    "grep -rn 'disableAllHooks' docs",
+                )
+            ),
+        )
+
+
 class Identity(InARepository):
     """GIT-001: a commit is your user's, and never an AI's."""
 

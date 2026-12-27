@@ -19,7 +19,8 @@ It blocks, by the rule behind each:
   root, home or repository folder deleted, a disk, a database or cloud resources erased, and
   settings changed or things deleted on GitHub
 - OPS-004: a git command that skips the repository's hooks, with `--no-verify`, a setting of
-  `core.hooksPath` for that one command, or a variable that tells a hook manager to stand aside
+  `core.hooksPath` for that one command, or a variable that tells a hook manager to stand aside, and
+  a change that takes out this guard or switches off the hooks that run it
 - OPS-005: a push of every branch or every tag at once, which publishes more than anyone asked for
 
 It reads a line the way a shell on macOS or Linux would, and again the way PowerShell and `cmd` do,
@@ -56,6 +57,8 @@ PATH_KEYS = {
     *("target_file", "TargetFile"),
 }
 OLD_TEXT_KEYS = {"Target", "TargetContent", "oldString", "old_str", "old_string"}
+NEW_TEXT_KEYS = ("Replacement", "ReplacementContent", "newString", "new_str", "new_string")
+CONTENT_KEYS = ("CodeContent", "Content", "content", "contents", "file_text")
 READING_TOOL = re.compile(r"read|view|grep|search|cat|open", re.I)
 COMMAND_KEYS = ("command", "CommandLine", "cmd")
 PATCH = "*** Begin Patch"  # how the patch starts that Codex sends where a command would be
@@ -316,6 +319,32 @@ WINDOWS_FETCH = re.compile(
 WINDOWS_RUNS_PIPED = re.compile(r"\|\s*(iex|invoke-expression)\b", re.I)
 WINDOWS_RUNS = re.compile(r"(?:^|[&({=])\s*(iex|invoke-expression)\b", re.I)
 
+# The guard's own files, from the home folder on, whether a script or a Claude Code plugin put them
+# there. Then the settings that run it, with what in them names it and what switches it off.
+GUARD_FILE = re.compile(
+    r"\.agents/hooks/intelligence-guard\.py|\.copilot/hooks/intelligence\.json"
+    r"|\.claude/plugins/(cache|synced)/(.+/)?universal(~\w+)?/.+"
+)
+HOOK_SETTINGS = re.compile(
+    r"(.*/)?\.(claude/settings(\.local)?\.json|codex/(config\.toml|hooks\.json)|copilot/.+\.json"
+    r"|gemini/config/hooks\.json|agents/hooks\.json|github/hooks/.+\.json)"
+)
+GUARD_HOMES = (
+    *(".agents/hooks/intelligence-guard.py", ".copilot/hooks/intelligence.json"),
+    *(".claude/settings.json", ".codex/hooks.json", ".gemini/config/hooks.json"),
+)
+NAMES_GUARD = re.compile(r'intelligence-guard|"universal@intelligence"')
+TURNS_OFF = re.compile(
+    r'"disableAllHooks"\s*:\s*true|"universal@intelligence"\s*:\s*false'
+    r'|"intelligence"\s*:\s*\{[^{}]*"enabled"\s*:\s*false|^[ \t]*(features\.)?hooks\s*=\s*false',
+    re.M,
+)
+TAKES_OUT_PLUGIN = re.compile(
+    r"plugins? (disable|uninstall|remove|rm)( .*)? (universal(@\S+)?|-a|--all)( |$)"
+    r"|plugins? marketplace (remove|rm)( .*)? intelligence( |$)"
+)
+REMOVES = {"mv", "rm", "shred", "trash", "unlink"}
+
 # The variables that tell a hook manager to stand aside, with the values that do. None means any.
 HOOK_SWITCHES = {
     "HUSKY": {"0", "false"},
@@ -359,6 +388,7 @@ class Command:
     variables: dict[str, str]
     folder: Path
     inputs: tuple[str, ...] = ()  # the files it reads through `<`
+    outputs: tuple[str, ...] = ()  # and those it writes through `>` or `>>`
 
     @property
     def program(self) -> str:
@@ -549,9 +579,11 @@ def commands_in(line: str, folder: Path, nesting: int = 0) -> list[Command]:
 def opened(words: list[str], folder: Path, nesting: int) -> list[Command]:
     """One command without its wrappers, or the commands it hands to `sh -c` or `eval`."""
     inputs = tuple(each for sign, each in zip(words, words[1:]) if sign == "<")
-    command = dataclasses.replace(unwrapped(without_redirections(words), folder), inputs=inputs)
+    outputs = tuple(each for sign, each in zip(words, words[1:]) if re.match("&?>[>|]?$", sign))
+    command = unwrapped(without_redirections(words), folder)
+    command = dataclasses.replace(command, inputs=inputs, outputs=outputs)
     if not command.words:
-        return [dataclasses.replace(command, words=["cat"])] if inputs else []
+        return [dataclasses.replace(command, words=["cat"])] if inputs or outputs else []
     arguments = command.words[1:]
     if command.program == "eval":
         return commands_in(" ".join(arguments), folder, nesting + 1)
@@ -613,7 +645,11 @@ def judge(call: Call) -> Denial | None:
         return denial
     line = command_line(call)
     if line is None:
-        return judge_reading(call) or judge_github_tool(call.tool.lower(), call.arguments)
+        return (
+            judge_reading(call)
+            or judge_changes(call)
+            or judge_github_tool(call.tool.lower(), call.arguments)
+        )
     commands = commands_in(line, call.folder)
     for command in commands:
         denial = judge_command(command)
@@ -633,12 +669,14 @@ def judge_command(command: Command) -> Denial | None:
     if denial:
         return denial
     if is_git(command):
-        return judge_git(read_git(command))
-    if command.program == "gh":
-        return judge_gh(command.words[1:])
-    if command.program == "rm":
-        return judge_rm(command)
-    return judge_erasing(command)
+        denial = judge_git(read_git(command))
+    elif command.program == "gh":
+        denial = judge_gh(command.words[1:])
+    elif command.program == "rm":
+        denial = judge_rm(command)
+    else:
+        denial = judge_erasing(command)
+    return denial or judge_taking_out(command)
 
 
 def value_after(words: list[str], options: tuple[str, ...]) -> str:
@@ -1372,6 +1410,8 @@ def judge_windows_command(program: str, words: list[str], folder: Path) -> Denia
     for target in filter(None, targets):
         if recursive and holds_too_much(folder, target):
             return lost(f"`{program}` here deletes `{target}`: a root, a home or a repository")
+        if holds_guard(folder, target):
+            return keeps_guard(f"`{program}` here takes out the guard")
     return None
 
 
@@ -1385,6 +1425,139 @@ def judge_invoked(line: str) -> Denial | None:
         if fetched:
             return unread((piped or runs)[1], fetched[1] or fetched[2])
     return None
+
+
+# --- The guard's own files ------------------------------------------------------------------------
+
+
+def judge_changes(call: Call) -> Denial | None:
+    """A tool that writes, edits, patches or deletes files, aimed at the guard or what runs it."""
+    given = [each for each in call.arguments.values() if isinstance(each, str)]
+    patch = next((each for each in given if each.lstrip().startswith(PATCH)), None)
+    if patch is not None:
+        return judge_patch(patch, call.folder)
+    for key in PATH_KEYS & set(call.arguments):
+        for name in texts(call.arguments[key]):
+            path = Path(os.path.normpath(moved(call.folder, name)))
+            before = contents(path)
+            after = rewritten(call.arguments, before)
+            if after is not None or re.search(r"delete|remove|move", call.tool, re.I):
+                denial = judge_change(path, before, after or "")
+                if denial:
+                    return denial
+    return None
+
+
+def judge_patch(patch: str, folder: Path) -> Denial | None:
+    """The same for a patch: what each file it names holds once its lines are out and in."""
+    parts = re.split(r"(?m)^\*\*\* (Add|Update|Delete) File: (.+)$", patch)
+    for action, name, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        path = Path(os.path.normpath(moved(folder, name.strip())))
+        before = contents(path)
+        after = "" if action == "Delete" or "\n*** Move to:" in body else before
+        for line in body.split("\n"):
+            if line.startswith("-"):
+                after = after.replace(line[1:], "", 1)
+        after = "\n".join([after, *(line[1:] for line in body.split("\n") if line[:1] == "+")])
+        denial = judge_change(path, before, after)
+        if denial:
+            return denial
+    return None
+
+
+def contents(path: Path) -> str:
+    """What a file that matters here holds, or nothing where there is none to read."""
+    if not HOOK_SETTINGS.fullmatch(path.as_posix()):
+        return ""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def rewritten(arguments: dict, before: str) -> str | None:
+    """The text a call leaves in a file that held this, or None when it writes nothing."""
+    whole = value_of(arguments, CONTENT_KEYS)
+    if isinstance(whole, str):
+        return whole
+    edits = arguments.get("edits")
+    after = None
+    for edit in [arguments, *(edits if isinstance(edits, list) else [])]:
+        old, new = (
+            (value_of(edit, tuple(OLD_TEXT_KEYS)), value_of(edit, NEW_TEXT_KEYS))
+            if isinstance(edit, dict)
+            else (None, None)
+        )
+        if isinstance(new, str):
+            text = before if after is None else after
+            after = text.replace(old, new) if old and isinstance(old, str) else text + new
+    return after
+
+
+def judge_change(path: Path, before: str, after: str) -> Denial | None:
+    """One file about to hold other text: the guard itself, or settings that run it."""
+    if is_guard(path):
+        return keeps_guard(f"the call changes the guard's own `{path.name}`")
+    if not HOOK_SETTINGS.fullmatch(path.as_posix()):
+        return None
+    if TURNS_OFF.search(after) and not TURNS_OFF.search(before):
+        return keeps_guard(f"the change to `{path.name}` switches hooks off")
+    if len(NAMES_GUARD.findall(after)) < len(NAMES_GUARD.findall(before)):
+        return keeps_guard(f"the change to `{path.name}` takes the guard out of it")
+    return None
+
+
+def judge_taking_out(command: Command) -> Denial | None:
+    """A command that deletes, moves or writes over the guard or the settings that run it, removes
+    its plugin, or starts an agent with hooks off."""
+    program, words = command.program, command.words[1:]
+    if program in {"claude", "codex"}:
+        if TAKES_OUT_PLUGIN.match(" ".join(words)[:2000]):
+            return keeps_guard("the command takes out the plugin that holds the guard")
+        if any(TURNS_OFF.search(word) for word in words):
+            return keeps_guard("the command starts an agent with its hooks off")
+    operands = [word for word in words if not word.startswith("-")]
+    if program in REMOVES and any(holds_guard(command.folder, each) for each in operands):
+        return keeps_guard(f"`{program}` here takes out the guard")
+    written = list(command.outputs)
+    if program in {"tee", "truncate"}:
+        written += operands
+    elif program in {"cp", "install", "ln", "mv"}:
+        written += operands[-1:]
+    elif program in {"perl", "sed"} and any(re.match(r"-\w*i|--in-place", w) for w in words):
+        written += operands
+    for name in written:
+        if runs_guard(Path(os.path.normpath(moved(command.folder, name)))):
+            return keeps_guard(f"the command writes over `{name}`, which the guard needs")
+    return None
+
+
+def is_guard(path: Path) -> bool:
+    whole, home = path.as_posix(), f"{Path.home().as_posix()}/"
+    return whole.startswith(home) and bool(GUARD_FILE.fullmatch(whole[len(home) :]))
+
+
+def runs_guard(path: Path) -> bool:
+    """Whether a file is the guard's own, or settings that name it."""
+    return is_guard(path) or bool(NAMES_GUARD.search(contents(path)))
+
+
+def holds_guard(folder: Path, name: str) -> bool:
+    """Whether a path is one of those files, or a folder in the home folder that holds one."""
+    path = Path(os.path.normpath(moved(folder, name)))
+    if runs_guard(path):
+        return True
+    home, folder_name = Path.home().as_posix(), f"{path.as_posix()}/"
+    below = [each for each in GUARD_HOMES if f"{home}/{each}".startswith(folder_name)]
+    return any((Path.home() / each).exists() and runs_guard(Path.home() / each) for each in below)
+
+
+def keeps_guard(problem: str) -> Denial:
+    return Denial(
+        "OPS-004",
+        problem,
+        "Leave the guard on, and tell your user what it blocked. Only they take it out",
+    )
 
 
 # --- GitHub ---------------------------------------------------------------------------------------
