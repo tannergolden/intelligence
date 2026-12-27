@@ -35,6 +35,8 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
   it and send it. Only the one for naming a prompt has anything to fill in.
 - **[The skill](.agents/skills/follow-the-standards/SKILL.md)** gives the steps for jobs that come up
   in every repository, such as opening a pull request, reviewing a change or releasing a version.
+- **[The guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule forbids before
+  it runs. So far it stops an agent from skipping a repository's hooks. No agent runs it yet.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
