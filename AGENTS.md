@@ -77,6 +77,8 @@ the documents: Content Checks does that on the pull request.
 - **Keep the guard to Python 3.9 and the standard library**, since macOS carries nothing later.
 - **Write what is in `.agents/` for every repository.** A fact about one repository belongs in its
   own `AGENTS.md`.
+- **Move the tag in `.claude-plugin/marketplace.json` only once that release is published.** Claude
+  Code installs what the tag holds, and a tag that isn't there yet stops every install.
 - **List a part in the README in the pull request that adds it**, and never before.
 
 ---
