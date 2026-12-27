@@ -44,16 +44,17 @@ section it has in the rules.
 used an earlier wording of the rule. Seven runs show a big jump and miss a small one. A rule that
 made no difference may be needless, or its test may have been too easy.
 
-The evidence was last checked on December 25, 2026, and for WORK-007, WORK-010 and RES-001 on
-December 26.
+The evidence was last checked on December 25, 2026, for WORK-007 and RES-001 on December 26,
+and for WORK-010 and WORK-011 on December 27.
 
 ---
 
 ## 🚀 Before Anything Else
 
-| Rule     | The failure it answers                                              | Evidence                                                                                                                                                                                                                                                                            | What else enforces it                     |
-| :------- | :------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
-| WORK-010 | Work done at too low an effort level, or at a needlessly costly one | **Tested**, one run for each task. One model named the right level on all 16 larger tasks and stayed silent on the 4 small ones. The other named it on 3 of 4 hard tasks and said nothing on the clear ones. With no criteria to go by, the first put a hard bug on a smaller model | Nothing. An agent cannot change the level |
+| Rule     | The failure it answers                                                                          | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | What else enforces it                     |
+| :------- | :---------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
+| WORK-010 | Work done at too low an effort level, or at a needlessly costly one                             | **Tested**, one run for each task. One model named the right level on all 16 larger tasks and stayed silent on the 4 small ones. The other named it on 3 of 4 hard tasks and said nothing on the clear ones. An earlier wording also waited before work that changes nothing, and stopped 2 of 2 audits; now 0 of 4 stop. The wait before a change is unproven: with WORK-011 beside it, no run of 12 waited, but nobody was there to answer, which the rule allows for With no criteria to go by, the first put a hard bug on a smaller model | Nothing. An agent cannot change the level |
+| WORK-011 | A hurried request that leaves out what proves the work done, and a page of prompts nobody opens | **Tested**, one or two runs for each task on two models. All 26 larger requests opened the prompts page and 25 named the prompt that fits. All 4 small edits used none. An earlier trial used one in 31 of 32 runs, against 5 of 32 with a milder wording                                                                                                                                                                                                                                                                                      | Nothing                                   |
 
 ---
 

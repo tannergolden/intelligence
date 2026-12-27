@@ -43,6 +43,8 @@ still there, show me the closest names from both pages and ask which one I mean.
 - **Copy a prompt** with the button at the top right of its block, and paste it into an agent that
   works in the repository. There is nothing to fill in: a prompt that needs more from you tells the
   agent to ask.
+- **Or ask in your own words.** An agent that follows the [universal rules](AGENTS.md) finds the
+  prompt that fits, and your words win where the two differ.
 - **Add a line under it** to narrow it down, such as "only the README", or to paste a log.
 
 A prompt that only one repository needs is in that repository's own `.agents/PROMPTS.md`.

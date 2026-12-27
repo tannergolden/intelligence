@@ -75,6 +75,9 @@ stays silent when it matters. One line every time is what makes it work.
 
 ## ❓ What Stays Unknown
 
+- **Whether an agent waits before a change.** Beside a rule that sends it to a ready-made prompt, no
+  run of 12 waited, though 5 named a higher level. Nobody was there to answer, which the rule
+  allows for, so this proves little either way.
 - **How other agents behave.** The test covered Claude Code only, with one run for each task.
 - **Whether following the advice gives better work.** The test shows that it fits the criteria, and
   no more.
