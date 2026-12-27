@@ -53,11 +53,12 @@ verified: 2026-12-26
 
 Add each report here as it is written, with a line on the question it answers.
 
-| Report                                                    | Answers                                                                                          |
-| :-------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| [Rules For AI Agents](Rules-For-AI-Agents.md)             | Which rules every AI agent needs, how to word them, and what a written rule cannot do            |
-| [Saving Tokens](Saving-Tokens.md)                         | What saves tokens without making the work worse, and which popular advice does harm              |
-| [Choosing Effort And Model](Choosing-Effort-And-Model.md) | Whether an agent should say which effort level and model a task needs, and how to word that rule |
+| Report                                                      | Answers                                                                                          |
+| :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
+| [Rules For AI Agents](Rules-For-AI-Agents.md)               | Which rules every AI agent needs, how to word them, and what a written rule cannot do            |
+| [Saving Tokens](Saving-Tokens.md)                           | What saves tokens without making the work worse, and which popular advice does harm              |
+| [Choosing Effort And Model](Choosing-Effort-And-Model.md)   | Whether an agent should say which effort level and model a task needs, and how to word that rule |
+| [Delivering Rules To Agents](Delivering-Rules-To-Agents.md) | How shared rules can reach each AI agent, and where `AGENTS.md` has to live                      |
 
 ---
 
