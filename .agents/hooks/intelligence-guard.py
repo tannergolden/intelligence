@@ -10,6 +10,8 @@ It blocks, by the rule behind each:
 
 - SEC-001: a credential written into a command, a file or a message, and a credential store in the
   home folder read, copied or printed
+- SEC-004: a download that a shell or an interpreter would run before anyone reads it, and a package
+  installed from a registry named only in the command
 - GIT-001: a commit whose author, or whose sign-off, would be an AI
 - OPS-001: a push that forces, deletes, or goes straight to a protected branch, and a merge of a
   pull request, whether through git, `gh`, GitHub's API or a GitHub tool
@@ -259,6 +261,35 @@ PRINTS_LOGIN = re.compile(
     r"|security find-(generic|internet)-password .*-[gw]|kubectl .*config view .*--raw"
 )
 
+# What downloads, and what runs a file or its input as code, with the options that hand it the code
+# itself. A module, as in `python3 -m json.tool`, counts as code too: the input stays data.
+DOWNLOADERS = {"curl", "fetch", "http", "https", "wget", "xh"}
+DOWNLOAD_HINT = re.compile(r"\b(curl|fetch|https?|wget|xh)\b")
+RUNNER = re.compile(
+    r"(ba|da|z|k|a|fi)?sh|(python|pypy|perl|ruby|php|lua)[\d.]*|node|eval|source|\."
+)
+INLINE = {"lua": "e", "node": "ep", "perl": "eE", "php": "rBRE", "python": "cm", "pypy": "cm"}
+INLINE |= {"ruby": "e"}
+RUNNER_VALUED = {"-o", "+o", "-O", "+O", "-W", "-X"}
+
+# The package tools, the options that name a registry for each, and the registries each uses anyway.
+NODE_OPTIONS = ("--registry",)
+PYTHON_OPTIONS = ("--index-url", "-i", "--extra-index-url", "--index", "--default-index")
+REGISTRY_OPTIONS = {
+    **dict.fromkeys(("bun", "npm", "pnpm", "yarn"), NODE_OPTIONS),
+    **dict.fromkeys(("pip", "pip3", "pipx", "uv"), PYTHON_OPTIONS),
+    "cargo": ("--index", "--registry"),
+    "gem": ("--source", "-s"),
+}
+REGISTRY_VARIABLE = re.compile(
+    r"(npm_config|yarn|bun_config)_registry|(pip|uv)_((extra|default)_)?index(_url)?", re.I
+)
+INSTALLS = {"a", "add", "ci", "i", "install", "lock", "sync"}
+USUAL_REGISTRY = re.compile(
+    r"([\w.-]+=)?https://(registry\.(npmjs\.org|yarnpkg\.com)|pypi\.org/simple|rubygems\.org)/?"
+    r"|crates-io"
+)
+
 # The variables that tell a hook manager to stand aside, with the values that do. None means any.
 HOOK_SWITCHES = {
     "HUSKY": {"0", "false"},
@@ -418,7 +449,7 @@ def operators(token: str) -> list[str]:
 
 
 def split_backticks(words: list[str]) -> list[str]:
-    """The words with an unquoted backtick between two of them turned into a separator.
+    """The words with each unquoted substitution in backticks written as `$(` and `)`.
 
     A quoted substitution stays inside one word, and substitutions() finds it there. An unquoted one
     is split at its spaces, so one word opens it and a later one closes it.
@@ -430,7 +461,8 @@ def split_backticks(words: list[str]) -> list[str]:
     for index, word in enumerate(words):
         if index in halves:
             before, _, after = word.rpartition("`")
-            split.extend([before, ";", after])
+            opens = halves.index(index) % 2 == 0
+            split.extend([f"{before}$", "(", after] if opens else [before, ")", after])
         else:
             split.append(word)
     return [word for word in split if word]
@@ -556,13 +588,16 @@ def judge(call: Call) -> Denial | None:
         denial = judge_command(command)
         if denial:
             return denial
+    denial = judge_downloads(line, {}) if DOWNLOAD_HINT.search(line) else None
+    if denial:
+        return denial
     if any(is_git(command) and "commit" in command.words for command in commands):
         return judge_message(line)
     return None
 
 
 def judge_command(command: Command) -> Denial | None:
-    denial = judge_login(command)
+    denial = judge_login(command) or judge_install(command)
     if denial:
         return denial
     if is_git(command):
@@ -697,6 +732,216 @@ def opens(store: str) -> Denial:
         f"the call opens {store}, which holds logins",
         "Leave it unread. Let the tool that owns the login use it, or ask your user",
     )
+
+
+# --- Downloads and installs -----------------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class Stage:
+    """One command of a line, whether it pipes into the next, and the lines nested in it, each by
+    how it reaches the command: in a word `(`, a file `<(`, its input `<` or its output `>(`."""
+
+    words: list[str]
+    nested: list[tuple[str, str]]
+    pipes: bool
+
+
+def stages(line: str) -> list[Stage]:
+    stream, index = [*tokens(without_heredocs(line)), ";"], 0
+    found: list[Stage] = []
+    words: list[str] = []
+    nested: list[tuple[str, str]] = []
+    while index < len(stream):
+        token, before = stream[index], words[-1] if words else ""
+        index += 1
+        if token in {"<(", ">("} or token == "(" and before.endswith("$"):
+            text, index = bracketed(stream, index)
+            as_input = before == "<" or words[-2:-1] == ["<<<"]
+            nested.append(("<" if as_input else token, text))
+            if before in {"<", ">"}:  # the redirection that the bracket completes
+                words.pop()
+            elif token != "(":
+                words.append(token)  # it stands for the name of a file
+        elif token in SEPARATORS:
+            if words:
+                found.append(Stage(words, nested, token in {"|", "|&"}))
+            words, nested = [], []
+        else:
+            nested += [("<" if before == "<<<" else "(", each) for each in substitutions(token)]
+            words.append(token)
+    return found
+
+
+def bracketed(stream: list[str], index: int) -> tuple[str, int]:
+    """The line inside a bracket that opened just before this token, and the index after it."""
+    depth, inside = 1, []
+    while index < len(stream) - 1:
+        token = stream[index]
+        index += 1
+        depth += token.endswith("(") - (token == ")")
+        if not depth:
+            break
+        inside.append(token if token in OPERATORS else shlex.quote(token))
+    return " ".join(inside), index
+
+
+def judge_downloads(line: str, saved: dict[str, str], nesting: int = 0) -> Denial | None:
+    """A download that the same line runs. `saved` holds each file a download went to so far, with
+    the program that fetched it."""
+    if nesting > MAX_NESTING:
+        return None
+    arriving = ""  # the program whose download comes down the pipe
+    for stage in stages(line):
+        for _, text in stage.nested:
+            denial = judge_downloads(text, saved, nesting + 1)
+            if denial:
+                return denial
+        words = unwrapped(without_redirections(stage.words), Path("/")).words
+        if words:
+            fetched = {how: fetches(text) for how, text in stage.nested}
+            if words[0] == "$" and fetched.get("("):  # `$(curl ...)` where a command stands
+                return unread("sh", fetched["("])
+            denial = judge_runner(words, arriving or fetched.get("<", ""), fetched, saved, nesting)
+            if denial:
+                return denial
+            program = os.path.basename(words[0])
+            if program in DOWNLOADERS:
+                arriving = program
+                saved.update(dict.fromkeys(saved_files(stage.words), program))
+            into = [commands_in(text, Path("/")) for how, text in stage.nested if how == ">("]
+            for commands in into:
+                if arriving and commands and runs_its_input(commands[0].words):
+                    return unread(commands[0].program, arriving)
+        if not stage.pipes:
+            arriving = ""
+    return None
+
+
+def judge_runner(
+    words: list[str], fed: str, fetched: dict[str, str], saved: dict[str, str], nesting: int
+) -> Denial | None:
+    """A shell or an interpreter that runs a download: as its code, a file or its input."""
+    program = os.path.basename(words[0])
+    if not RUNNER.fullmatch(program):
+        return ran_saved(words[0], saved) if "/" in words[0] else None
+    code = inline_code(words)
+    if code is not None:
+        if fetched.get("(") and re.match(r"\s*(\$($|\()|`)", code):  # it is all of the code
+            return unread(program, fetched["("])
+        is_shell = program == "eval" or program.endswith("sh")
+        return judge_downloads(code, saved, nesting + 1) if is_shell else None
+    if fetched.get("<(") and script_of(words)[1] == "<(":
+        return unread(program, fetched["<("])
+    if fed and runs_its_input(words):
+        return unread(program, fed)
+    return ran_saved(script_of(words)[1], saved)
+
+
+def fetches(line: str) -> str:
+    """The first program in a line that downloads something, or nothing."""
+    programs = (each.program for each in commands_in(line, Path("/")))
+    return next((program for program in programs if program in DOWNLOADERS), "")
+
+
+def inline_code(words: list[str]) -> str | None:
+    """The code a command line hands to what runs it, as `sh -c CODE`, or None without any."""
+    program = os.path.basename(words[0])
+    if program == "eval":
+        return " ".join(words[1:])
+    letters = INLINE.get(re.match(r"[a-z]*", program)[0], "c" if program.endswith("sh") else "")
+    for option in script_of(words)[0]:
+        if letters and re.match(rf"-[a-zA-Z]*[{letters}]", option):
+            after = words.index(option) + 1
+            return words[after] if after < len(words) else ""
+    return None
+
+
+def script_of(words: list[str]) -> tuple[list[str], str]:
+    """The options a shell or an interpreter has, and the script after them, if any."""
+    options: list[str] = []
+    is_value = False
+    for word in words[1:]:
+        if not is_value and (word == "-" or not word.startswith(("-", "+"))):
+            return options, word
+        if not is_value:
+            options.append(word)
+        is_value = not is_value and word in RUNNER_VALUED
+    return options, ""
+
+
+def runs_its_input(words: list[str]) -> bool:
+    program = os.path.basename(words[0])
+    if not RUNNER.fullmatch(program) or inline_code(words) is not None:
+        return False
+    options, script = script_of(words)
+    reads = program.endswith("sh") and any(re.fullmatch(r"-\w*s\w*", each) for each in options)
+    return reads or script in {"", "-", "/dev/stdin"}
+
+
+def saved_files(words: list[str]) -> list[str]:
+    """The files that a download goes to, by its options, its redirections or its address."""
+    program = next(name for name in map(os.path.basename, words) if name in DOWNLOADERS)
+    addresses = [re.split(r"[?#]", word)[0] for word in words if "://" in word]
+    names = [address.rstrip("/").rpartition("/")[2] for address in addresses]
+    named, by_address = [], program == "wget"
+    for word, after in zip(words, [*words[1:], ""]):
+        if word in {">", ">>", "--output", "--output-document"}:
+            named.append(after)
+        elif word.startswith(("--output=", "--output-document=")):
+            named.append(word.partition("=")[2])
+        elif program == "curl" and re.fullmatch(r"-\w*o", word):
+            named.append(after)
+        elif program == "curl" and re.fullmatch(r"-\w*O|--remote-name(-all)?", word):
+            by_address = True
+        elif program == "wget" and re.match(r"-[a-zA-Z]*O", word):
+            named.append(word.partition("O")[2] or after)
+    return [as_path(name) for name in named or (names if by_address else [])]
+
+
+def as_path(name: str) -> str:
+    return os.path.normpath(os.path.expanduser(name))
+
+
+def ran_saved(script: str, saved: dict[str, str]) -> Denial | None:
+    if not script or as_path(script) not in saved:
+        return None
+    return Denial(
+        "SEC-004",
+        f"the command runs `{script}`, which `{saved[as_path(script)]}` fetches earlier in it",
+        "Download it in one command, show your user what it would run, and run it once they agree",
+    )
+
+
+def unread(runner: str, downloader: str) -> Denial:
+    return Denial(
+        "SEC-004",
+        f"`{runner}` would run what `{downloader}` downloads before anyone reads it",
+        "Save it to a file and show your user what it would run, or install the tool from the "
+        "project's registry",
+    )
+
+
+def judge_install(command: Command) -> Denial | None:
+    """A package installed from a registry that only the command names."""
+    program, words = command.program, command.words[1:]
+    if re.fullmatch(r"python[\d.]*", program) and words[:2] == ["-m", "pip"]:
+        program, words = "pip", words[2:]
+    if program not in REGISTRY_OPTIONS or not (INSTALLS & set(words) or program == "yarn"):
+        return None
+    options = REGISTRY_OPTIONS[program]
+    if options is NODE_OPTIONS:  # a scope's own, as `--@scope:registry=`
+        options += tuple({w.partition("=")[0] for w in words if re.match(r"--@[^=]+:registry", w)})
+    named = {option: value_after(words, (option,)) for option in options}
+    named |= {name: v for name, v in command.variables.items() if REGISTRY_VARIABLE.fullmatch(name)}
+    for name, registry in named.items():
+        if registry and not USUAL_REGISTRY.fullmatch(registry):
+            return Denial(
+                "SEC-004",
+                f"`{program}` would install from the registry in `{name}`, not the project's",
+                "Use the one in the project's settings, or ask your user to add this one there",
+            )
+    return None
 
 
 # --- Git ------------------------------------------------------------------------------------------
