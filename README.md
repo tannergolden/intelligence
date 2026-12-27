@@ -31,6 +31,8 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
 
 - **[The universal rules](.agents/AGENTS.md)** bind each agent in every repository. A repository's
   own rules win over them, except where the page says that nothing does.
+- **[The universal prompts](.agents/PROMPTS.md)** work in any repository as they are: copy one, paste
+  it and send it. Only the one for naming a prompt has anything to fill in.
 - **[The skill](.agents/skills/follow-the-standards/SKILL.md)** gives the steps for jobs that come up
   in every repository, such as opening a pull request, reviewing a change or releasing a version.
 

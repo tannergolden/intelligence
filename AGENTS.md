@@ -36,6 +36,7 @@ release. The [README](README.md) says what is here.
 | Before you change              | Read                                                                                                    |
 | :----------------------------- | :------------------------------------------------------------------------------------------------------ |
 | `.agents/AGENTS.md`            | All of it, so that no two rules clash, and [Rules](docs/references/Rules.md) for the reason behind each |
+| `.agents/PROMPTS.md`           | [Prompts For Any Repository](docs/research/Prompts-For-Any-Repository.md), on what a good prompt holds  |
 | The skill in `.agents/skills/` | All of it, and the [standards](https://github.com/tannergolden/standards) page each section names       |
 | The README or a page in docs   | [Documentation](docs/README.md), which links the page's standard                                        |
 
@@ -54,8 +55,11 @@ is done when every check on its pull request passes.
   or drop the row with the rule.
 - **Keep a rule's ID for as long as its meaning stays the same.** Give a different rule another ID,
   and never use a dropped one again.
-- **Keep the skill under 200 lines**, with the detail left in the standards, and give it steps rather
-  than rules. A step that repeats a rule goes stale when the rule changes.
+- **Leave no blank in a universal prompt**, except in Use A Prompt By Name. Say where the agent
+  finds a detail, or have it ask. A prompt only one repository needs goes on that repository's own
+  page.
+- **Keep the skill under 200 lines**, with the detail left in the standards, and give it steps
+  rather than rules. A step that repeats a rule goes stale when the rule changes.
 - **Write what is in `.agents/` for every repository.** A fact about one repository belongs in its
   own `AGENTS.md`.
 - **List a part in the README in the pull request that adds it**, and never before.
