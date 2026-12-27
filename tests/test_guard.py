@@ -226,6 +226,11 @@ class ReadingAShellLine(unittest.TestCase):
             f"2> log {FORBIDDEN}",
             f"cat <<'END' > notes\nhello\nEND\n{FORBIDDEN}",
             f"make  # don't wait\n{FORBIDDEN}",
+            f"if make; then {FORBIDDEN}; fi",
+            f"if ! {FORBIDDEN}; then make; fi",
+            f"for each in a b; do {FORBIDDEN}; done",
+            f"while ! {FORBIDDEN}; do sleep 1; done",
+            f"if make; then sudo {FORBIDDEN}; else make lint; fi",
         ):
             with self.subTest(line=line):
                 self.assertIsNotNone(denial_of(line))
@@ -238,6 +243,7 @@ class ReadingAShellLine(unittest.TestCase):
             f'echo "a && {FORBIDDEN}"',
             f"echo 'a ` in text' '; {FORBIDDEN}'",
             f"cat <<< '{FORBIDDEN}'",
+            f"echo then {FORBIDDEN}",
             "",
             "$(",
             "'",

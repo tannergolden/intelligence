@@ -54,6 +54,8 @@ WRAPPERS = {
     "stdbuf": {"-i", "-o", "-e"},
     "caffeinate": set(),
 }
+# The words of the shell's own that a command may follow, as in `if true; then git push; fi`.
+KEYWORDS = {"if", "then", "elif", "else", "while", "until", "do", "!", "coproc"}
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
 MAX_NESTING = 4  # commands inside commands, deeper than any honest line goes
 
@@ -290,7 +292,10 @@ def unwrapped(words: list[str]) -> Command:
         return rest
 
     words = take_variables(words)
-    while words and os.path.basename(words[0]) in WRAPPERS:
+    while words and (words[0] in KEYWORDS or os.path.basename(words[0]) in WRAPPERS):
+        if words[0] in KEYWORDS:
+            words = take_variables(words[1:])
+            continue
         valued = WRAPPERS[os.path.basename(words[0])]
         words = take_variables(words[1:])
         while words and (words[0].startswith("-") or DURATION.fullmatch(words[0])):
