@@ -83,8 +83,17 @@ so an agent can be given one fixed version.
 
 ## ✅ Checks
 
-Nothing here is installed, built or run yet, so there is no command to run before a push. The
-callers in `.github/workflows/` run the account's shared checks on each pull request.
+Run these from the root of a clone before you push, as
+[Integration](.github/workflows/integration.yml) does on each pull request:
+
+```bash
+python3 -m unittest discover --start-directory tests
+ruff check .
+ruff format --check .
+```
+
+They need Python 3.11 or later, and Ruff at the version the `lint` job pins. The callers in
+`.github/workflows/` run the account's shared checks beside them.
 
 ---
 

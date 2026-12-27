@@ -1,0 +1,77 @@
+name: Integration
+
+# This repository's own lint and test, on every pull request and every push to a long-lived branch.
+# They run this repository's code, so they live here and not in a caller, which holds only calling
+# jobs. The rulesets require both by these names. The shared CI Failure reads only the jobs of its
+# own run, so this workflow ends with a ci-failure job of its own. A pull request skips that one,
+# and no ruleset requires it.
+
+on:
+  pull_request:
+  push:
+    branches: [Experimental, Development, Preview, Release]
+
+permissions: {}
+
+concurrency:
+  # One group per pull request, so a later push cancels the run it supersedes. Each push run gets a
+  # group of its own, so every commit that lands is checked.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    # Stop at the first failing command, inside pipes too.
+    shell: bash
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # check out the files and their tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A run that finds no test fails, so a broken set-up can't pass by checking nothing.
+      - run: python3 -m unittest discover --start-directory tests --verbose
+
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # check out the Python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Ruff, checked against its hash
+        env:
+          RUFF_REQUIREMENT: >-
+            ruff==0.16.9
+            --hash=sha256:a21713e629d3e5bdb2f5c2def1cc7f04f47fa8e1a7eb0571b4a28e1da64bc728
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/ruff"
+          echo "$RUFF_REQUIREMENT" > "${RUNNER_TEMP}/requirements.txt"
+          "${RUNNER_TEMP}/ruff/bin/pip" install --quiet --disable-pip-version-check --no-deps \
+            --require-hashes --requirement "${RUNNER_TEMP}/requirements.txt"
+          echo "${RUNNER_TEMP}/ruff/bin" >> "$GITHUB_PATH"
+      - run: ruff check --output-format github .
+      - run: ruff format --check .
+        # Runs after a failed check too, so one run reports both.
+        if: ${{ !cancelled() }}
+
+  ci-failure:
+    name: ci-failure
+    needs:
+      - test
+      - lint
+    # Runs after every check, whatever their results.
+    if: always()
+    permissions:
+      actions: read # read the results of this run's other jobs
+      issues: write # open, comment on and close the tracking issue
+    uses: tannergolden/.github/.github/workflows/ci-failure.yml@v1.0.2

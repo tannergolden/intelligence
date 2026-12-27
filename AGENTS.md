@@ -44,19 +44,27 @@ release. The [README](README.md) says what is here.
 
 ## ✅ Checks
 
-Nothing here is installed, built or run yet, so there is no command to run before a push. A change
-is done when every check on its pull request passes.
+Run these from the root before every push, as the `test` and `lint` jobs of
+[Integration](.github/workflows/integration.yml) do:
+
+```bash
+python3 -m unittest discover --start-directory tests
+ruff check . && ruff format --check .
+```
+
+A change is done when both exit 0 and every check on its pull request passes. No command here checks
+the documents: Content Checks does that on the pull request.
 
 ---
 
 ## 📌 Always
 
 - **Change a rule and its row in [Rules](docs/references/Rules.md) in the same commit**, and add
-  or drop the row with the rule.
+  or drop the row with the rule. A test compares the two lists.
 - **Keep a rule's ID for as long as its meaning stays the same.** Give a different rule another ID,
   and never use a dropped one again.
 - **Keep the prompt names in WORK-011 the same as the headings** in `.agents/PROMPTS.md`, in the
-  same order. An agent finds a prompt by its exact heading.
+  same order. An agent finds a prompt by its exact heading, and a test compares them.
 - **Leave no blank in a universal prompt**, except in Use A Prompt By Name. Say where the agent
   finds a detail, or have it ask. A prompt only one repository needs goes on that repository's own
   page.
@@ -85,7 +93,12 @@ is done when every check on its pull request passes.
 
 ## 🔧 Overrides
 
-None.
+These differ from the [standards](https://github.com/tannergolden/standards):
+
+- **Environment & Technologies: no file pins a Python version**, since the jobs run on the runner's
+  own Python.
+- **Testing Strategy: the tests run in a fixed order**, because Python's own test runner has no
+  random one.
 
 ---
 
