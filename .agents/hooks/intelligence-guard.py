@@ -45,6 +45,7 @@ from pathlib import Path
 TOOL_KEYS = ("tool_name", "toolName")
 INPUT_KEYS = ("tool_input", "toolInput", "toolArgs")
 COMMAND_KEYS = ("command", "CommandLine", "cmd")
+PATCH = "*** Begin Patch"  # how the patch starts that Codex sends where a command would be
 
 # Programs that run another command, with the flags of theirs that take a value.
 WRAPPERS = {
@@ -313,7 +314,9 @@ def command_line(call: Call) -> str | None:
     line = value_of(call.arguments, COMMAND_KEYS)
     if isinstance(line, list):  # a program and its arguments, quoted into the line they stand for
         return shlex.join(str(word) for word in line)
-    return line if isinstance(line, str) else None
+    if not isinstance(line, str) or line.lstrip().startswith(PATCH):
+        return None
+    return line
 
 
 # --- Reading a shell line -------------------------------------------------------------------------

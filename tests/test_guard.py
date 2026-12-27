@@ -182,6 +182,16 @@ class WhatPasses(unittest.TestCase):
         self.assertIn("let this call through: RuntimeError('boom')", errors.getvalue())
 
 
+class Patches(unittest.TestCase):
+    """Codex sends a patch under the key of a command, and nothing in it is run."""
+
+    def test_a_patch_that_quotes_a_command_passes(self):
+        patch = (
+            f"*** Begin Patch\n*** Update File: notes.md\n@@\n {FORBIDDEN}\n+Never.\n*** End Patch"
+        )
+        self.assertEqual(0, send(tool_call("apply_patch", {"command": patch})).returncode)
+
+
 class ByHand(unittest.TestCase):
     """The --command option judges a line without running it."""
 
