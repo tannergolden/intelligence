@@ -22,6 +22,9 @@ It blocks, by the rule behind each:
   `core.hooksPath` for that one command, or a variable that tells a hook manager to stand aside
 - OPS-005: a push of every branch or every tag at once, which publishes more than anyone asked for
 
+It reads a line the way a shell on macOS or Linux would, and again the way PowerShell and `cmd` do,
+for the deletes, login files and downloads that those spell their own way.
+
 It is a seatbelt, not a sandbox: it catches the honest mistake, and a determined workaround gets
 past it. It needs only the standard library of the Python 3.9 that macOS carries, and it makes no
 network call.
@@ -290,6 +293,29 @@ USUAL_REGISTRY = re.compile(
     r"|crates-io"
 )
 
+# A line for PowerShell or `cmd`, where a backslash parts folders and quotes nothing: its words, the
+# names of the home folder, and the folders whose loss takes a system or a home with it.
+WINDOWS_WORD = re.compile(r"""&&|\|\||[;&|()\n]|(?:"[^"]*"?|'[^']*'?|[^\s;&|()"'])+""")
+WINDOWS_HOME = re.compile(
+    r"^(\$\{?(env:)?(home|userprofile)\}?|%userprofile%|%homedrive%%homepath%)(?=/|$)", re.I
+)
+WINDOWS_ROOT = re.compile(
+    r"([a-z]:|%systemdrive%|\$\{?env:systemdrive\}?)"
+    r"(/(users|windows|program files( \(x86\))?))?(/\*?)?|/[a-z](/\*?)?",
+    re.I,
+)
+WINDOWS_CD = {"cd", "chdir", "pushd", "set-location", "sl"}
+WINDOWS_DELETES = {"del", "erase", "rd", "remove-item", "ri", "rm", "rmdir"}
+WINDOWS_SHOWS = {"cat", "gc", "get-content", "more", "select-string", "sls", "type"}
+WINDOWS_COPIES = {"copy", "copy-item", "cp", "cpi", "move", "move-item", "robocopy", "xcopy"}
+WINDOWS_FETCHES = {"curl", "invoke-restmethod", "invoke-webrequest", "irm", "iwr", "wget"}
+WINDOWS_QUOTED = re.compile(r""""(\\.|[^"\\])*"?|'[^']*'?""")
+WINDOWS_FETCH = re.compile(
+    r"\b(curl|invoke-restmethod|invoke-webrequest|irm|iwr|wget)\b|\.(downloadstring)\b", re.I
+)
+WINDOWS_RUNS_PIPED = re.compile(r"\|\s*(iex|invoke-expression)\b", re.I)
+WINDOWS_RUNS = re.compile(r"(?:^|[&({=])\s*(iex|invoke-expression)\b", re.I)
+
 # The variables that tell a hook manager to stand aside, with the values that do. None means any.
 HOOK_SWITCHES = {
     "HUSKY": {"0", "false"},
@@ -297,6 +323,11 @@ HOOK_SWITCHES = {
     "LEFTHOOK": {"0", "false"},
     "SKIP": None,
 }
+
+
+def program_in(word: str) -> str:
+    """The program a word names, without its folder and without the `.exe` it has on Windows."""
+    return re.sub(r"(?i)\.exe$", "", re.split(r"[/\\]", word)[-1])
 
 
 @dataclasses.dataclass(frozen=True)
@@ -331,7 +362,7 @@ class Command:
 
     @property
     def program(self) -> str:
-        return os.path.basename(self.words[0])
+        return program_in(self.words[0])
 
 
 @dataclasses.dataclass(frozen=True)
@@ -561,11 +592,11 @@ def unwrapped(words: list[str], folder: Path) -> Command:
         return rest
 
     words = take_variables(words)
-    while words and (words[0] in KEYWORDS or os.path.basename(words[0]) in WRAPPERS):
+    while words and (words[0] in KEYWORDS or program_in(words[0]) in WRAPPERS):
         if words[0] in KEYWORDS:
             words = take_variables(words[1:])
             continue
-        valued = WRAPPERS[os.path.basename(words[0])]
+        valued = WRAPPERS[program_in(words[0])]
         words = take_variables(words[1:])
         while words and (words[0].startswith("-") or DURATION.fullmatch(words[0])):
             words = take_variables(words[2:] if words[0] in valued else words[1:])
@@ -589,6 +620,7 @@ def judge(call: Call) -> Denial | None:
         if denial:
             return denial
     denial = judge_downloads(line, {}) if DOWNLOAD_HINT.search(line) else None
+    denial = denial or judge_windows(without_heredocs(line), call.folder, {})
     if denial:
         return denial
     if any(is_git(command) and "commit" in command.words for command in commands):
@@ -805,7 +837,7 @@ def judge_downloads(line: str, saved: dict[str, str], nesting: int = 0) -> Denia
             denial = judge_runner(words, arriving or fetched.get("<", ""), fetched, saved, nesting)
             if denial:
                 return denial
-            program = os.path.basename(words[0])
+            program = program_in(words[0])
             if program in DOWNLOADERS:
                 arriving = program
                 saved.update(dict.fromkeys(saved_files(stage.words), program))
@@ -822,7 +854,7 @@ def judge_runner(
     words: list[str], fed: str, fetched: dict[str, str], saved: dict[str, str], nesting: int
 ) -> Denial | None:
     """A shell or an interpreter that runs a download: as its code, a file or its input."""
-    program = os.path.basename(words[0])
+    program = program_in(words[0])
     if not RUNNER.fullmatch(program):
         return ran_saved(words[0], saved) if "/" in words[0] else None
     code = inline_code(words)
@@ -846,7 +878,7 @@ def fetches(line: str) -> str:
 
 def inline_code(words: list[str]) -> str | None:
     """The code a command line hands to what runs it, as `sh -c CODE`, or None without any."""
-    program = os.path.basename(words[0])
+    program = program_in(words[0])
     if program == "eval":
         return " ".join(words[1:])
     letters = INLINE.get(re.match(r"[a-z]*", program)[0], "c" if program.endswith("sh") else "")
@@ -871,7 +903,7 @@ def script_of(words: list[str]) -> tuple[list[str], str]:
 
 
 def runs_its_input(words: list[str]) -> bool:
-    program = os.path.basename(words[0])
+    program = program_in(words[0])
     if not RUNNER.fullmatch(program) or inline_code(words) is not None:
         return False
     options, script = script_of(words)
@@ -881,7 +913,7 @@ def runs_its_input(words: list[str]) -> bool:
 
 def saved_files(words: list[str]) -> list[str]:
     """The files that a download goes to, by its options, its redirections or its address."""
-    program = next(name for name in map(os.path.basename, words) if name in DOWNLOADERS)
+    program = next(name for name in map(program_in, words) if name in DOWNLOADERS)
     addresses = [re.split(r"[?#]", word)[0] for word in words if "://" in word]
     names = [address.rstrip("/").rpartition("/")[2] for address in addresses]
     named, by_address = [], program == "wget"
@@ -948,7 +980,7 @@ def judge_install(command: Command) -> Denial | None:
 
 
 def is_git(command: Command) -> bool:
-    return command.program in {"git", "git.exe"}
+    return command.program == "git"
 
 
 def read_git(command: Command) -> Git:
@@ -1211,6 +1243,8 @@ def holds_too_much(folder: Path, target: str) -> bool:
     home = Path.home()
     if str(path) in ROOTS or path in {home, home.parent} or path.name == ".git":
         return True
+    if WINDOWS_ROOT.fullmatch(target):
+        return True
     # A whole clone may be the agent's own scratch copy. The one it stands in is the work itself.
     return (inside or path in {folder, *folder.parents}) and (path / ".git").exists()
 
@@ -1250,6 +1284,107 @@ def lost(problem: str) -> Denial:
         problem,
         "Show your user the exact command and why, and let them run it",
     )
+
+
+# --- PowerShell and cmd ---------------------------------------------------------------------------
+
+
+def judge_windows(
+    line: str, folder: Path, saved: dict[str, str], nesting: int = 0
+) -> Denial | None:
+    """What PowerShell and `cmd` spell their own way: deletes, login files and downloads. `saved`
+    holds each file a download went to so far, with the program that fetched it."""
+    denial = judge_invoked(line)
+    if denial or nesting > MAX_NESTING:
+        return denial
+    words: list[str] = []
+    for token in [*WINDOWS_WORD.findall(line), ";"]:
+        if token not in SEPARATORS:
+            words.append(unquoted(token))
+            continue
+        program, rest = program_in(words[0]).lower() if words else "", words[1:]
+        if program in {"cmd", "powershell", "pwsh"}:
+            handed = windows_line(program, rest)
+            denial = judge_windows(handed, folder, saved, nesting + 1) if handed else None
+        elif program in WINDOWS_CD:
+            target = [word for word in rest if not re.match(r"-|/[a-zA-Z]$", word)]
+            folder = moved(folder, windows_path(target[-1])) if target else folder
+        elif program:
+            rest = [windows_path(word) for word in without_redirections(rest)]
+            denial = judge_windows_command(program, rest, folder)
+        if words and not denial:
+            script = value_after([word.lower() for word in rest], ("-file",))
+            denial = ran_saved(windows_path(script or words[0]).lower(), saved)
+        if denial:
+            return denial
+        if program in WINDOWS_FETCHES:
+            saved[as_path(value_after([word.lower() for word in rest], ("-outfile",)))] = program
+        words = []
+    return None
+
+
+def unquoted(word: str) -> str:
+    """A word without its quotes. Those inside the outer pair stay, since they may quote again."""
+    if len(word) > 1 and word[0] == word[-1] and word[0] in "'\"" and word.count(word[0]) == 2:
+        return word[1:-1]
+    return re.sub("[\"']", "", word)
+
+
+def windows_path(word: str) -> str:
+    """A path with its folders parted by `/`, the home folder as `~`, and `*.*` as the `*` it is."""
+    word = WINDOWS_HOME.sub("~", re.sub(r"\\+", "/", word))
+    return re.sub(r"(^|/)\*\.\*$", r"\1*", word)
+
+
+def windows_line(program: str, words: list[str]) -> str:
+    """The line handed to `cmd /c` or `powershell -Command`, which any start of that word names."""
+    for index, word in enumerate(map(str.lower, words), 1):
+        if word in {"/c", "/k"} if program == "cmd" else word[1:] and "-command".startswith(word):
+            return " ".join(words[index:])
+    return ""
+
+
+def judge_windows_command(program: str, words: list[str], folder: Path) -> Denial | None:
+    if program in {"clear-disk", "format-volume"} or (
+        program == "format" and any(re.fullmatch(r"[a-zA-Z]:/?", word) for word in words)
+    ):
+        return lost(f"`{program}` erases a disk")
+    if program in WINDOWS_SHOWS | WINDOWS_COPIES:
+        shown = words if program in WINDOWS_SHOWS else words[:-1]
+        store = next(filter(None, (store_at(folder, each) for each in shown)), None)
+        return opens(store) if store else None
+    if program not in WINDOWS_DELETES or any(
+        re.match(r"(?i)-w(hatif|i)\b", word) for word in words
+    ):
+        return None  # `-WhatIf` only tells what it would delete
+    recursive, is_value = False, False
+    targets: list[str] = []
+    for word in map(str.lower, words):
+        name, _, value = word.partition(":")
+        if re.fullmatch(r"(/[a-z](:[^/]*)?)+", word) and program not in {"rm", "ri"}:
+            recursive = recursive or "/s" in word
+        elif re.match("-[a-z]", word):
+            recursive = recursive or "-recurse".startswith(name)
+            targets += [value] if name in {"-path", "-literalpath"} and value else []
+        elif not is_value:
+            targets += word.split(",")
+        is_value = word in {"-exclude", "-filter", "-include"}
+    for target in filter(None, targets):
+        if recursive and holds_too_much(folder, target):
+            return lost(f"`{program}` here deletes `{target}`: a root, a home or a repository")
+    return None
+
+
+def judge_invoked(line: str) -> Denial | None:
+    """`iex` or `Invoke-Expression` running a download, from the pipe or as its argument. Neither
+    counts inside quotes, where it is text."""
+    for statement in re.split(r"[;\n]", WINDOWS_QUOTED.sub("''", line)):
+        piped, runs = WINDOWS_RUNS_PIPED.search(statement), WINDOWS_RUNS.search(statement)
+        fetched = piped and WINDOWS_FETCH.search(statement[: piped.start()])
+        fetched = fetched or runs and WINDOWS_FETCH.search(statement[runs.end() :])
+        if fetched:
+            return unread((piped or runs)[1], fetched[1] or fetched[2])
+    return None
 
 
 # --- GitHub ---------------------------------------------------------------------------------------
