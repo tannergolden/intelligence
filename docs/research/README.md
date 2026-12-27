@@ -56,6 +56,7 @@ Add each report here as it is written, with a line on the question it answers.
 | Report                                        | Answers                                                                               |
 | :-------------------------------------------- | :------------------------------------------------------------------------------------ |
 | [Rules For AI Agents](Rules-For-AI-Agents.md) | Which rules every AI agent needs, how to word them, and what a written rule cannot do |
+| [Saving Tokens](Saving-Tokens.md)             | What saves tokens without making the work worse, and which popular advice does harm   |
 
 ---
 
