@@ -134,7 +134,8 @@ December 26.
 ## 🔗 See Also
 
 - [Universal rules](../../.agents/AGENTS.md): the text agents read.
-- [Research](../research/README.md): where the research behind the rules is kept.
+- [Rules For AI Agents](../research/Rules-For-AI-Agents.md): the research behind the rules, with its
+  sources.
 - [Artificial Intelligence](https://github.com/tannergolden/standards/blob/HEAD/docs/introduction/Artificial-Intelligence.md):
   the standard on working with AI agents.
 
