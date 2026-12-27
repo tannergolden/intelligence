@@ -51,14 +51,21 @@ A prompt that only one repository needs is in that repository's own `.agents/PRO
 
 ## 🗺️ Find A Prompt
 
-| Prompt                                                          | Use it when                                                            | Changes files |
-| :-------------------------------------------------------------- | :--------------------------------------------------------------------- | :------------ |
-| [Explain How This Works](#explain-how-this-works)               | You are new here, back after a while, or asked how, why or what if     | No            |
-| [Where Does This Stand?](#where-does-this-stand)                | You want to know what is done, what is blocked, or whether it is ready | No            |
-| [Read This Run](#read-this-run)                                 | A check, build, log or report needs explaining                         | No            |
-| [Compare Options And Recommend](#compare-options-and-recommend) | There is more than one way to go                                       | No            |
-| [Plan A Change](#plan-a-change)                                 | A change is large, risky or unclear                                    | No            |
-| [Find What Is Missing Or Next](#find-what-is-missing-or-next)   | You wonder what was missed or what to do next                          | No            |
+| Prompt                                                            | Use it when                                                            | Changes files          |
+| :---------------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------- |
+| [Explain How This Works](#explain-how-this-works)                 | You are new here, back after a while, or asked how, why or what if     | No                     |
+| [Where Does This Stand?](#where-does-this-stand)                  | You want to know what is done, what is blocked, or whether it is ready | No                     |
+| [Read This Run](#read-this-run)                                   | A check, build, log or report needs explaining                         | No                     |
+| [Compare Options And Recommend](#compare-options-and-recommend)   | There is more than one way to go                                       | No                     |
+| [Plan A Change](#plan-a-change)                                   | A change is large, risky or unclear                                    | No                     |
+| [Find What Is Missing Or Next](#find-what-is-missing-or-next)     | You wonder what was missed or what to do next                          | No                     |
+| [Make This Change](#make-this-change)                             | You want something added, changed or removed                           | Yes                    |
+| [Fix What Fails](#fix-what-fails)                                 | Something is broken or a check is red                                  | Yes                    |
+| [Carry Out What You Recommended](#carry-out-what-you-recommended) | You agree with everything the agent just proposed                      | Yes                    |
+| [Fix Stale Docs](#fix-stale-docs)                                 | The documents may no longer match the repository                       | Yes                    |
+| [Write This Decision Down](#write-this-decision-down)             | Something was decided and should hold from now on                      | Yes                    |
+| [Simplify This](#simplify-this)                                   | Something works but is longer or harder to follow than it needs to be  | Yes                    |
+| [Undo A Git Mistake](#undo-a-git-mistake)                         | Work is lost, or something went to the wrong place                     | Only after you approve |
 
 ---
 
@@ -159,6 +166,116 @@ it, how big the work is, and a request I could paste to have it done.
 
 Then say what it could have but does not need. If nothing important is missing, say that instead of
 filling the list.
+```
+
+---
+
+## 🔧 Change
+
+### Make This Change
+
+```text
+Make the change we have been discussing. If the result I want, the reason or what has to stay the
+same is not clear yet, ask me before you start. Ask one question at a time, each with the answer you
+would pick, and only what the repository cannot tell you. Stop asking once you could do the work
+without guessing. Work out what I left unsaid from the repository, say in two or three sentences
+what you will do, and do it.
+
+Follow how the repository already does similar things, and update whatever the change makes untrue,
+such as its tests and documents. Add nothing I did not ask for; mention other problems instead of
+fixing them.
+
+It is done when what I asked for works, shown by running it, and the existing checks still pass.
+Report what changed, the proof, what you assumed, and what you did not check.
+```
+
+### Fix What Fails
+
+```text
+Find what is failing here and fix it. Start with any failure in this conversation. If there is none,
+run this repository's checks and look at the latest failed run on this branch. If nothing fails, ask
+me what goes wrong, what I expected, and how to see it.
+
+Reproduce each failure before you change anything. If it is already fixed, change nothing and say
+so. If it is partly fixed, finish it. Fix the cause and not the symptom. Add a check that fails
+without the fix, where the repository has a place for one.
+
+Leave out what the fix does not need, and tell me about the same fault elsewhere instead of fixing
+it there. It is done when the same reproduction passes and so does every check that covers it.
+Report the cause, the change, the proof, and what you did not check.
+```
+
+### Carry Out What You Recommended
+
+```text
+Do everything you recommended in this conversation. First list each item with a number, leaving out
+what I turned down or changed since. If you have recommended nothing here, ask me what I mean. If an
+item could be done in ways that differ in result, ask me which before you start it.
+
+Work through them in an order that keeps everything working, and prove each one before the next. If
+an item turns out wrong or harmful, skip it and tell me why. This is not a go-ahead for anything I
+have to approve on its own, such as publishing, merging or deleting.
+
+End with every number accounted for: done with its proof, skipped with the reason, or waiting for me
+with what you need.
+```
+
+### Fix Stale Docs
+
+```text
+Find what the documents in this repository get wrong and fix it, so that a reader can trust them.
+Check each command, option, path, link, name and number against the files themselves, and check the
+documents against each other. Run the documented commands that change nothing outside this folder.
+
+Change only what is wrong or misleading, in the document's own style. Leave dated records, such as a
+changelog, as they were. If a document and the files disagree and you cannot tell which is right,
+ask me instead of choosing.
+
+Report each correction with the file that proves it, and which documents you did not check.
+```
+
+### Write This Decision Down
+
+```text
+Write down what we decided in this conversation, so that it holds from now on. If we decided more
+than one thing, list them first. If we decided nothing yet, ask me what to write down. Ask too when
+its reason, its limits or its exceptions are not clear, one question at a time.
+
+Find the one place each decision belongs, such as the instructions agents read, the contributing
+guide or a page in the documents, and write it there once: the rule, its reason, and any exception
+we named. Use my meaning, and add no rule of your own.
+
+Then find what it now contradicts and fix that too. Report each place you changed, and anything that
+still disagrees and needs my call.
+```
+
+### Simplify This
+
+```text
+Simplify what we are working on. If that is not clear, take what this branch changed, and if it
+changed nothing, the one file here that is hardest to follow.
+
+Keep every fact, rule and behaviour exactly as it is. Remove repetition, needless steps and nesting,
+and words that carry nothing. Prefer what the rest of the repository already does. Where code has no
+test that would catch a mistake, compare its results before and after on enough inputs to be sure.
+
+Stop when a reader can follow it in one pass; do not polish further. Report what you removed, how
+you know nothing was lost, and what you left alone on purpose.
+```
+
+### Undo A Git Mistake
+
+```text
+Something went wrong with git here: work is missing, or something was committed, merged, reset or
+pushed that should not have been. If I have not said what I was trying to do, or what should be
+there, ask me once you have looked. Find out what happened from the state of the repository, its
+history, reflog, stashes and unreachable commits. Change nothing yet.
+
+Tell me what happened and what is safe. Then give the ways back, safest first: the exact commands
+with their commit IDs, what each one restores, what it leaves visible to others, and what it could
+lose.
+
+Recommend one and wait for my go-ahead before you run anything.
 ```
 
 ---
