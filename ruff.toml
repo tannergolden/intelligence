@@ -1,0 +1,9 @@
+# The formatter and linter for this repository's Python, at Ruff's defaults but for the lines below.
+# The width and the rules match the account's shared workflows, so Python reads the same in both.
+line-length = 100
+
+# Prose Lint checks the documents, so Ruff leaves the code blocks in them alone.
+include = ["*.py"]
+
+[lint]
+select = ["E", "F", "B"]
