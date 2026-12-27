@@ -138,6 +138,8 @@ December 26.
   sources.
 - [Saving Tokens](../research/Saving-Tokens.md): the research behind WORK-004, WORK-008
   and WORK-009.
+- [Choosing Effort And Model](../research/Choosing-Effort-And-Model.md): the research behind
+  WORK-010.
 - [Artificial Intelligence](https://github.com/tannergolden/standards/blob/HEAD/docs/introduction/Artificial-Intelligence.md):
   the standard on working with AI agents.
 
