@@ -322,16 +322,17 @@ WINDOWS_RUNS = re.compile(r"(?:^|[&({=])\s*(iex|invoke-expression)\b", re.I)
 # The guard's own files, from the home folder on, whether a script or a Claude Code plugin put them
 # there. Then the settings that run it, with what in them names it and what switches it off.
 GUARD_FILE = re.compile(
-    r"\.agents/hooks/intelligence-guard\.py|\.copilot/hooks/intelligence\.json"
+    r"\.agents/hooks/intelligence-guard\.py|\.(copilot|grok)/hooks/intelligence\.json"
     r"|\.claude/plugins/(cache|synced)/(.+/)?universal(~\w+)?/.+"
 )
 HOOK_SETTINGS = re.compile(
     r"(.*/)?\.(claude/settings(\.local)?\.json|codex/(config\.toml|hooks\.json)|copilot/.+\.json"
-    r"|gemini/config/hooks\.json|agents/hooks\.json|github/hooks/.+\.json)"
+    r"|gemini/config/hooks\.json|grok/hooks/.+\.json|agents/hooks\.json|github/hooks/.+\.json)"
 )
 GUARD_HOMES = (
     *(".agents/hooks/intelligence-guard.py", ".copilot/hooks/intelligence.json"),
     *(".claude/settings.json", ".codex/hooks.json", ".gemini/config/hooks.json"),
+    ".grok/hooks/intelligence.json",
 )
 NAMES_GUARD = re.compile(r'intelligence-guard|"universal@intelligence"')
 TURNS_OFF = re.compile(

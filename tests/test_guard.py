@@ -695,6 +695,7 @@ class TheGuardItself(unittest.TestCase):
             (
                 ("Write", {"file_path": str(self.script), "content": ""}),
                 ("Edit", {"file_path": "~/.copilot/hooks/intelligence.json", "new_string": "x"}),
+                ("Edit", {"file_path": "~/.grok/hooks/intelligence.json", "new_string": "x"}),
                 ("Write", {"file_path": plugin, "content": "{}"}),
                 ("delete_file", {"path": str(self.script)}),
                 ("apply_patch", self.patch(self.script, "-# the guard")),
