@@ -136,6 +136,8 @@ December 26.
 - [Universal rules](../../.agents/AGENTS.md): the text agents read.
 - [Rules For AI Agents](../research/Rules-For-AI-Agents.md): the research behind the rules, with its
   sources.
+- [Saving Tokens](../research/Saving-Tokens.md): the research behind WORK-004, WORK-008
+  and WORK-009.
 - [Artificial Intelligence](https://github.com/tannergolden/standards/blob/HEAD/docs/introduction/Artificial-Intelligence.md):
   the standard on working with AI agents.
 
