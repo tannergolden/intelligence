@@ -35,7 +35,18 @@ Each folder has a section below, added with its first page.
 
 | To                                         | Read                           |
 | :----------------------------------------- | :----------------------------- |
+| Add, change or drop a universal rule       | [Rules](references/Rules.md)   |
 | Look into a question, or recheck an answer | [Research](research/README.md) |
+
+---
+
+## 📖 References
+
+What each part holds, and why.
+
+| Document                     | Covers                                                                                                 |
+| :--------------------------- | :----------------------------------------------------------------------------------------------------- |
+| [Rules](references/Rules.md) | Why each universal rule exists, how good its evidence is, what else enforces it, and how to change one |
 
 ---
 
