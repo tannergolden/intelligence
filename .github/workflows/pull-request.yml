@@ -59,3 +59,9 @@ jobs:
       pull-requests: write # set the size, type and semver labels, and the version note
       vulnerability-alerts: read # find the Dependabot alerts a Dependabot pull request fixes
     uses: tannergolden/.github/.github/workflows/pull-request-triage.yml@v1.0.2
+    with:
+      # What reaches an agent or a repository, so a change to it is released whatever its title's type.
+      shipped-paths: |-
+        .agents/*
+        .github/workflows/agent-files.yml
+        .github/scripts/*

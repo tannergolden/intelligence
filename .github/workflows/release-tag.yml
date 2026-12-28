@@ -27,6 +27,12 @@ jobs:
       contents: write # draft the release, or fill in its notes
       pull-requests: read # read each pull request the release holds, for its semver label, and the one that left a single-parent release commit
     uses: tannergolden/.github/.github/workflows/release.yml@v1.0.2
+    with:
+      # What reaches an agent or a repository, so a change to it is released whatever its title's type.
+      shipped-paths: |-
+        .agents/*
+        .github/workflows/agent-files.yml
+        .github/scripts/*
 
   discussion-posts:
     name: discussion-posts

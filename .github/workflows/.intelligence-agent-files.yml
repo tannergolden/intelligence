@@ -1,0 +1,39 @@
+name: 🤖 Agent Files
+
+# This repository's own caller of agent-files.yml, the workflow beside it that other repositories
+# call. Its name starts with `.intelligence-`, as .github's own callers start with `.github-`, so
+# nobody takes it for a shared one. It checks the files that tell AI agents how to work, on every pull
+# request and every push to a long-lived branch, and tracks a failure on a push in an issue. The
+# shared CI Failure reads only the jobs of its own run, so this caller ends with a ci-failure job of
+# its own, which a pull request skips. It calls the check with `$/`, which GitHub resolves to this
+# same commit, so a change to the check is tried here first.
+
+on:
+  pull_request:
+  push:
+    branches: [Experimental, Development, Preview, Release]
+
+permissions: {}
+
+concurrency:
+  # One group per pull request, so a later push cancels the run it supersedes. Each push run gets a
+  # group of its own, so every commit that lands is checked.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  agent-files:
+    name: agent-files
+    permissions:
+      contents: read # check out the repository
+    uses: $/.github/workflows/agent-files.yml
+
+  ci-failure:
+    name: ci-failure
+    needs: agent-files
+    # Runs after the check, whatever its result.
+    if: always()
+    permissions:
+      actions: read # read the results of this run's other jobs
+      issues: write # open, comment on and close the tracking issue
+    uses: tannergolden/.github/.github/workflows/ci-failure.yml@v1.0.2
