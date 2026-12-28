@@ -25,8 +25,7 @@ _Run them before every push._
 
 - **Tests**, one file for each thing tested and named for it, such as `test_install.py` for
   `install.py`.
-- **Helpers that several tests share**, such as a stand-in for GitHub, named for what they do and
-  without `test_` in front.
+- **Helpers that several tests share**, such as a stand-in for GitHub, named without `test_` in front.
 - **Sample files a test reads**, where writing them inside the test would hide what it checks.
 
 What a test makes while it runs goes in a temporary folder, never here.
