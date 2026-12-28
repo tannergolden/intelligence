@@ -33,13 +33,14 @@ release. The [README](README.md) says what is here.
 
 ## 📖 Read First
 
-| Before you change              | Read                                                                                                    |
-| :----------------------------- | :------------------------------------------------------------------------------------------------------ |
-| `.agents/AGENTS.md`            | All of it, so that no two rules clash, and [Rules](docs/references/Rules.md) for the reason behind each |
-| `.agents/PROMPTS.md`           | [Prompts For Any Repository](docs/research/Prompts-For-Any-Repository.md), on what a good prompt holds  |
-| The skill in `.agents/skills/` | All of it, and the [standards](https://github.com/tannergolden/standards) page each section names       |
-| The guard in `.agents/hooks/`  | The text at its top, which says what it blocks and why, and `tests/test_guard.py`                       |
-| The README or a page in docs   | [Documentation](docs/README.md), which links the page's standard                                        |
+| Before you change               | Read                                                                                                                                         |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.agents/AGENTS.md`             | All of it, so that no two rules clash, and [Rules](docs/references/Rules.md) for the reason behind each                                      |
+| `.agents/PROMPTS.md`            | [Prompts For Any Repository](docs/research/Prompts-For-Any-Repository.md), on what a good prompt holds                                       |
+| The skill in `.agents/skills/`  | All of it, and the [standards](https://github.com/tannergolden/standards) page each section names                                            |
+| The guard in `.agents/hooks/`   | The text at its top, which says what it blocks and why, and `tests/test_guard.py`                                                            |
+| The scripts in `.agents/setup/` | The text at the top of each, and [Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md), which tells people how to use them |
+| The README or a page in docs    | [Documentation](docs/README.md), which links the page's standard                                                                             |
 
 ---
 
