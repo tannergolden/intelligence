@@ -31,11 +31,18 @@ jobs:
     with:
       expected-license: none
 
+  agent-files:
+    name: agent-files
+    permissions:
+      contents: read # check out the repository
+    uses: $/.github/workflows/agent-files.yml # as this same commit has it
+
   ci-failure:
     name: ci-failure
     needs:
       - baseline-checks
       - content-checks
+      - agent-files
     # Runs after every check, whatever their results.
     if: always()
     permissions:

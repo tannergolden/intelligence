@@ -85,8 +85,13 @@ jobs:
 In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so that it skips on a closed
 pull request. In 📤 Push, add the job to what `ci-failure` needs, so that a failure opens an issue.
 
-The check is then named `agent-files / Agent files`. The release you pin sets the words of the
-section, so a repository meets a change to them when it moves its pin.
+The check is then named `agent-files / Agent files`. To have it block a merge, add that name to the
+repository's rulesets by hand: the ⚙️ Settings run doesn't add it by itself, and keeps it once it is
+there. The release you pin sets the words of the section, so a repository meets a change to them when
+it moves its pin.
+
+This repository calls it with `$/`, which means its own copy at the same commit, so a change to the
+check is tried here first.
 
 ---
 
