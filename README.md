@@ -29,21 +29,23 @@ each one follows and the prompts that work anywhere. All of it lives in `.agents
 
 Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and links here.
 
-- **[The universal rules](.agents/AGENTS.md)** bind each agent in every repository. A repository's
+- **[Universal rules](.agents/AGENTS.md)** bind each agent in every repository. A repository's
   own rules win over them, except where the page says that nothing does.
-- **[The universal prompts](.agents/PROMPTS.md)** work in any repository as they are: copy one, paste
+- **[Universal prompts](.agents/PROMPTS.md)** work in any repository as they are: copy one, paste
   it and send it. Only the one for naming a prompt has anything to fill in.
-- **[The skill](.agents/skills/follow-the-standards/SKILL.md)** gives the steps for jobs that come up
-  in every repository, such as opening a pull request, reviewing a change or releasing a version.
-- **[The guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule forbids before
-  it runs, such as a forced push, a deleted home folder or a key written into a file.
-- **[The setup script](.agents/setup/setup.sh)** installs all of it for Claude Code, Codex, Copilot,
-  Antigravity and Grok Build, as plain files, from the latest release the owner signed. A Mac runs it
-  again every day. It waits for `v1.0.0`.
-- **[The shared check](docs/distribution/Agent-Files.md)** tells a repository when its `AGENTS.md`
-  loses its link here, or when a file holds something an agent reads and a person can't see.
-- **[Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md)** says how to run it on a
-  computer or in a cloud environment, and holds the prompt to paste into any other agent.
+- **[Follow The Standards](.agents/skills/follow-the-standards/SKILL.md)** is a skill with the steps
+  for common jobs, such as opening a pull request, reviewing a change or releasing a version.
+- **[Intelligence Guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule
+  forbids before it runs, such as a forced push, a deleted home folder or a key written into a file.
+- **[Setup](.agents/setup/setup.sh)** is one script that installs all of it for Claude Code, Codex,
+  Copilot, Antigravity and Grok Build, from the latest release the owner signed. A Mac runs it again
+  every day. It waits for `v1.0.0`.
+- **[Agent Files](docs/distribution/Agent-Files.md)** is a check other repositories call. It fails
+  when an `AGENTS.md` loses its link here, or a file holds something an agent reads and a person
+  can't see.
+- **[Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md)** says how to run the
+  script on a computer or in a cloud environment, and holds the prompt to paste into any other
+  agent.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
