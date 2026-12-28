@@ -1240,5 +1240,54 @@ class ReadingAShellLine(unittest.TestCase):
                 self.assertIsNone(denial_of(line))
 
 
+class HelperAgents(unittest.TestCase):
+    """The limits on a helper's model and effort level, as far as a call shows them."""
+
+    def denial(self, tool="Agent", own="claude-opus-5-6", **arguments):
+        payload = {**tool_call(tool, {"prompt": "Look it up", **arguments}), "model": own}
+        return guard.judge(guard.read_call(payload))
+
+    def test_a_model_too_far_from_the_sessions_own_is_blocked(self):
+        for own, given in (
+            ("claude-fable-5-2", "haiku"),
+            ("claude-sonnet-5-6", "fable"),
+            ("claude-haiku-5-5", "opus"),
+            ("gpt-6-luna", "gpt-6.3-astra"),
+        ):
+            with self.subTest(own=own, given=given):
+                denial = self.denial(own=own, model=given)
+                self.assertEqual(denial.rule, "WORK-008")
+
+    def test_one_tier_up_and_two_down_pass(self):
+        for own, given in (
+            ("claude-fable-5-2", "opus"),
+            ("claude-fable-5-2", "sonnet"),
+            ("claude-opus-5-6", "fable"),
+            ("claude-opus-5-6", "opus"),
+            ("claude-opus-5-6", "haiku"),
+            ("gpt-6.3-astra", "gpt-6-luna"),
+        ):
+            with self.subTest(own=own, given=given):
+                self.assertIsNone(self.denial(own=own, model=given))
+
+    def test_effort_above_high_is_blocked_under_each_tools_name_for_it(self):
+        self.assertEqual(self.denial(effort="xhigh").rule, "WORK-008")
+        self.assertEqual(self.denial("spawn_agent", reasoning_effort="max").rule, "WORK-008")
+        self.assertIsNone(self.denial(effort="high"))
+
+    def test_what_the_user_named_passes(self):
+        brief = "Asked for by the user: Fable at the highest effort. Review counter.py."
+        own = "claude-haiku-5-5"
+        self.assertIsNone(self.denial(own=own, model="fable", effort="max", prompt=brief))
+
+    def test_what_the_call_does_not_show_passes(self):
+        self.assertIsNone(self.denial())
+        self.assertIsNone(self.denial(own="", model="haiku"))
+        self.assertIsNone(self.denial(own="claude-fable-5-2", model="a-later-model"))
+
+    def test_a_tool_that_only_sounds_like_it_passes(self):
+        self.assertIsNone(self.denial("TaskUpdate", effort="max"))
+
+
 if __name__ == "__main__":
     unittest.main()
