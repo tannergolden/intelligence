@@ -148,6 +148,7 @@ WORK-011 on December 27, and for WORK-007 and CODE-004 on December 28.
   and WORK-009.
 - [Choosing Effort And Model](../research/Choosing-Effort-And-Model.md): the research behind
   WORK-010.
+- [Writing Skills](../research/Writing-Skills.md): the research behind WORK-007.
 - [Artificial Intelligence](https://github.com/tannergolden/standards/blob/HEAD/docs/introduction/Artificial-Intelligence.md):
   the standard on working with AI agents.
 
