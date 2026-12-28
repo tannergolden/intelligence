@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / ".github" / "scripts" / "agent-files.py"
 PAGE = ROOT / "docs" / "distribution" / "Agent-Files.md"
+CALLER = ROOT / ".github" / "workflows" / ".intelligence-agent-files.yml"
 HOME = "tannergolden/intelligence"
 LINK = f"https://github.com/{HOME}/blob/Release/.agents/AGENTS.md"
 SECTION = f"""## 🤝 Universal Rules
@@ -218,6 +219,18 @@ class TheRunsText(Checked):
 class ThePage(unittest.TestCase):
     def test_it_gives_the_section_to_copy(self):
         self.assertIn(f"```markdown\n{SECTION}```", PAGE.read_text("utf-8"))
+
+    def test_the_caller_to_copy_is_the_one_used_here(self):
+        """Only its opening comment and the version each workflow is pinned to may differ."""
+        copied = PAGE.read_text("utf-8").split("```yaml\n")[1].split("```")[0]
+        own = CALLER.read_text("utf-8").replace("uses: $/", f"uses: {HOME}/")
+        own = own.replace("/agent-files.yml\n", "/agent-files.yml@<version>\n")
+        self.assertEqual(self.bare(own), self.bare(copied))
+
+    @staticmethod
+    def bare(caller):
+        """Drop the opening comment, and the version of each pin."""
+        return re.sub(r"@\S+", "@", re.sub(r"\n(?:# .*\n)+", "\n", caller, count=1))
 
 
 if __name__ == "__main__":

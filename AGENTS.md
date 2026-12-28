@@ -89,6 +89,8 @@ the documents: Content Checks does that on the pull request.
 - **Treat the words of the Universal Rules section as the shared check's own.** It holds every
   repository to them, so a change goes in `agent-files.py`, its page and this file together, and
   breaks each repository that moves its pin.
+- **Name this repository's own caller of a shared workflow `.intelligence-<workflow>.yml`**, as
+  `.github` does with `.github-`, so nobody takes it for one that other repositories call.
 - **List a part in the README in the pull request that adds it**, and never before.
 
 ---

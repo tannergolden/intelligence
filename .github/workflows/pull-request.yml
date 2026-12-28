@@ -5,8 +5,7 @@ name: 🔀 Pull Request
 # too, so a title or base changed after the last push is checked again, and on label changes, since
 # a label can move the semver label. On a closed pull request no merge is left to gate, so each job
 # that gates one skips there, and pull-request-triage still runs. A caller holds only calling jobs:
-# this repository's own lint, test and build go in a workflow of their own. It calls agent-files with
-# `$/`, which GitHub resolves to the same commit, so a change to that check is tried here first.
+# this repository's own lint, test and build go in a workflow of their own.
 
 on:
   pull_request:
@@ -51,13 +50,6 @@ jobs:
     uses: tannergolden/.github/.github/workflows/content-checks.yml@v1.0.2
     with:
       expected-license: none
-
-  agent-files:
-    name: agent-files
-    if: github.event.pull_request.state == 'open'
-    permissions:
-      contents: read # check out the repository
-    uses: $/.github/workflows/agent-files.yml
 
   pull-request-triage:
     name: pull-request-triage
