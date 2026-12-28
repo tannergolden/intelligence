@@ -53,27 +53,28 @@ A prompt that only one repository needs is in that repository's own `.agents/PRO
 
 ## 🗺️ Find A Prompt
 
-| Prompt                                                            | Use it when                                                             | Changes files          |
-| :---------------------------------------------------------------- | :---------------------------------------------------------------------- | :--------------------- |
-| [Explain How This Works](#explain-how-this-works)                 | You are new here, back after a while, or asked how, why or what if      | No                     |
-| [Where Does This Stand?](#where-does-this-stand)                  | You want to know what is done, what is blocked, or whether it is ready  | No                     |
-| [Read This Run](#read-this-run)                                   | A check, build, log or report needs explaining                          | No                     |
-| [Compare Options And Recommend](#compare-options-and-recommend)   | There is more than one way to go                                        | No                     |
-| [Plan A Change](#plan-a-change)                                   | A change is large, risky or unclear                                     | No                     |
-| [Find What Is Missing Or Next](#find-what-is-missing-or-next)     | You wonder what was missed or what to do next                           | No                     |
-| [Make This Change](#make-this-change)                             | You want something added, changed or removed                            | Yes                    |
-| [Fix What Fails](#fix-what-fails)                                 | Something is broken or a check is red                                   | Yes                    |
-| [Carry Out What You Recommended](#carry-out-what-you-recommended) | You agree with everything the agent just proposed                       | Yes                    |
-| [Fix Stale Docs](#fix-stale-docs)                                 | The documents may no longer match the repository                        | Yes                    |
-| [Write This Decision Down](#write-this-decision-down)             | Something was decided and should hold from now on                       | Yes                    |
-| [Simplify This](#simplify-this)                                   | Something works but is longer or harder to follow than it needs to be   | Yes                    |
-| [Undo A Git Mistake](#undo-a-git-mistake)                         | Work is lost, or something went to the wrong place                      | Only after you approve |
-| [Set Up A New Repository](#set-up-a-new-repository)               | You just made a repository from the template                            | Yes, after you say go  |
-| [Find Template Drift](#find-template-drift)                       | You want to see how far this has moved from the template                | No                     |
-| [Catch Up With The Template](#catch-up-with-the-template)         | You want the shared files brought up to date, and your own changes kept | Yes, after you say go  |
-| [Audit Everything](#audit-everything)                             | You want everything wrong with it found                                 | No                     |
-| [Review This Change](#review-this-change)                         | A change is ready, whoever or whatever made it                          | No                     |
-| [Write A Handoff Note](#write-a-handoff-note)                     | Someone else, or a new session, will carry on                           | No                     |
+| Prompt                                                            | Use it when                                                              | Changes files          |
+| :---------------------------------------------------------------- | :----------------------------------------------------------------------- | :--------------------- |
+| [Explain How This Works](#explain-how-this-works)                 | You are new here, back after a while, or asked how, why or what if       | No                     |
+| [Where Does This Stand?](#where-does-this-stand)                  | You want to know what is done, what is blocked, or whether it is ready   | No                     |
+| [Read This Run](#read-this-run)                                   | A check, build, log or report needs explaining                           | No                     |
+| [Compare Options And Recommend](#compare-options-and-recommend)   | There is more than one way to go                                         | No                     |
+| [Plan A Change](#plan-a-change)                                   | A change is large, risky or unclear                                      | No                     |
+| [Find What Is Missing Or Next](#find-what-is-missing-or-next)     | You wonder what was missed or what to do next                            | No                     |
+| [Make This Change](#make-this-change)                             | You want something added, changed or removed                             | Yes                    |
+| [Fix What Fails](#fix-what-fails)                                 | Something is broken or a check is red                                    | Yes                    |
+| [Carry Out What You Recommended](#carry-out-what-you-recommended) | You agree with everything the agent just proposed                        | Yes                    |
+| [Fix Stale Docs](#fix-stale-docs)                                 | The documents may no longer match the repository                         | Yes                    |
+| [Write This Decision Down](#write-this-decision-down)             | Something was decided and should hold from now on                        | Yes                    |
+| [Build The Skills It Needs](#build-the-skills-it-needs)           | A repository's own jobs keep going wrong, or it is new and has no skills | Yes, after you say go  |
+| [Simplify This](#simplify-this)                                   | Something works but is longer or harder to follow than it needs to be    | Yes                    |
+| [Undo A Git Mistake](#undo-a-git-mistake)                         | Work is lost, or something went to the wrong place                       | Only after you approve |
+| [Set Up A New Repository](#set-up-a-new-repository)               | You just made a repository from the template                             | Yes, after you say go  |
+| [Find Template Drift](#find-template-drift)                       | You want to see how far this has moved from the template                 | No                     |
+| [Catch Up With The Template](#catch-up-with-the-template)         | You want the shared files brought up to date, and your own changes kept  | Yes, after you say go  |
+| [Audit Everything](#audit-everything)                             | You want everything wrong with it found                                  | No                     |
+| [Review This Change](#review-this-change)                         | A change is ready, whoever or whatever made it                           | No                     |
+| [Write A Handoff Note](#write-a-handoff-note)                     | Someone else, or a new session, will carry on                            | No                     |
 
 ---
 
@@ -255,6 +256,33 @@ we named. Use my meaning, and add no rule of your own.
 
 Then find what it now contradicts and fix that too. Report each place you changed, and anything that
 still disagrees and needs my call.
+```
+
+### Build The Skills It Needs
+
+```text
+Give this repository the skills that its own purpose calls for, and none that it can do without.
+
+Read its README, AGENTS.md, documents, scripts, checks and history to learn what it is for, which
+jobs come back, and which mistakes were made more than once. Read the skills it has, and the shared
+ones in ~/.agents/skills, so that nothing is covered twice. If its purpose is still not clear, ask
+me, one question at a time, each with the answer you would pick.
+
+A skill is for a job that comes back and goes wrong, or takes working out, without its steps. Build
+only what is specific to this repository: it names this repository's own files, commands or content,
+and would make no sense in another one. Never build one that would work in any repository, such as
+for commit messages, pull requests, releases, secrets or formatting, even where the history shows
+that mistake. List it as one for the shared set instead.
+
+Show me each skill you would build, the job behind it and where you saw it, and what you left out
+and why. If none is needed, say so and stop. Change nothing until I say go.
+
+Then write each one as .agents/skills/<name>/SKILL.md, with a description that says when to use it
+and the steps this repository really follows, ending in a check that they worked. List it in
+.agents/skills/README.md if there is one. Add no hooks, and no file that only one tool reads.
+
+It is done when you have followed each skill once in a scratch copy and the job came out right.
+Report what each trial showed and what you did not check.
 ```
 
 ### Simplify This

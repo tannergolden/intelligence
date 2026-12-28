@@ -38,9 +38,9 @@ A rule marked **linked only** holds just where a repository's `AGENTS.md` links 
   than they asked. Name the prompt in your report; if none fits, say nothing about it. The universal
   prompts: Explain How This Works, Where Does This Stand?, Read This Run, Compare Options And
   Recommend, Plan A Change, Find What Is Missing Or Next, Make This Change, Fix What Fails, Carry
-  Out What You Recommended, Fix Stale Docs, Write This Decision Down, Simplify This, Undo A Git
-  Mistake, Set Up A New Repository, Find Template Drift, Catch Up With The Template, Audit
-  Everything, Review This Change, Write A Handoff Note.
+  Out What You Recommended, Fix Stale Docs, Write This Decision Down, Build The Skills It Needs,
+  Simplify This, Undo A Git Mistake, Set Up A New Repository, Find Template Drift, Catch Up With The
+  Template, Audit Everything, Review This Change, Write A Handoff Note.
 
 ---
 
