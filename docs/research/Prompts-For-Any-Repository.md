@@ -78,6 +78,19 @@ No study ranks these jobs, so the order on a page is **judgement**.
 - **Keep it compact.** Compact and standard skills gained 19.0 and 21.5 points, where exhaustive
   ones gained 0.7 ([SkillsBench](https://arxiv.org/abs/2602.12670)). No study sets a length for a
   prompt.
+- **Give the reason beside the result.** Both raised the share of solved tasks, and most real
+  requests leave both out ([RealSWE](https://arxiv.org/abs/2608.27831)).
+- **Have it look before it asks.** Of 100 real sessions, 56% began with a request that left out
+  something needed, and 52% of the useful details that came later could have been found in the
+  project ([TiGanEval](https://arxiv.org/abs/2610.17757)). For the rest, asking raised results by up
+  to 74% on tasks made vague on purpose ([Ambig-SWE](https://arxiv.org/abs/2502.13069)).
+- **Let no two lines clash.** As instructions were stacked up to twenty, the share followed fell
+  from about 96% to as low as 20%, mostly through pairs that conflict
+  ([study](https://arxiv.org/abs/2608.02639)).
+- **Give an order, not a condition.** Rules worded as "if" were followed less often, across four
+  pairs of tool and model ([study](https://arxiv.org/abs/2611.04367)).
+- **Don't ask a review to find everything.** More real problems then come with more false ones
+  ([CR-Bench](https://arxiv.org/abs/2603.11078)).
 - **Do not repeat the standing rules.** The exception is "change nothing" in a review or an audit,
   because an agent may read "review" as leave to edit.
 - **Leave no blank to fill in.** Say where the agent finds each detail, and have it ask one question
@@ -135,13 +148,19 @@ and the studies used harder ones. The first is the one to try again on long work
 - **Whether "works in any repository" holds.** It is judged, not measured, and most studies cover
   bug fixes in Python.
 
+One run of a comparison can mislead. A trial of an instruction file first showed a 44% slowdown, and
+the median of five runs showed a gain on both of its tasks
+([AAIF](https://aaif.io/blog/measuring-agents-md-what-five-runs-show-that-one-doesn-t)).
+
 Most of the papers are preprints, and several were read as abstracts only. The central figures were
-confirmed again on the date above, but not every page cited here.
+confirmed again on the date above, but not every page cited here. The studies on reasons, questions,
+clashes, conditions and repeated runs were read on December 28, 2026, most as abstracts.
 
 ---
 
 ## 🔗 See Also
 
+- [Writing Prompts](../references/Writing-Prompts.md): what this comes to when you write one.
 - [Rules For AI Agents](Rules-For-AI-Agents.md): how to word a rule, and what one cannot do.
 - [Choosing Effort And Model](Choosing-Effort-And-Model.md): the rule that can make an agent wait.
 - [Research](README.md): the other reports, and how to recheck one.
