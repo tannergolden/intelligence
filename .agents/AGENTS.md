@@ -144,9 +144,20 @@ A rule marked **linked only** holds just where a repository's `AGENTS.md` links 
 - **CODE-002:** Never pass a check by weakening it (deleting, skipping or loosening tests,
   suppressing errors, special-casing inputs) beyond the change your user asked for; if a test or the
   task seems wrong, stop and report which and why.
-- **WORK-008:** Never start a helper agent for work you can finish in a few calls, and never run one
-  above high effort. Give each one goal, its limits, and the form and length of its answer, and open
-  what it cites before repeating its claims.
+- **WORK-008:** Never start a helper agent for work you can finish in a few calls, unless your user
+  told you to hand it all off, and never start one if you are a helper. Start as few as the work
+  needs, since each one pays to read its way in. Choose each one's model and effort as you start it,
+  where your tool allows, and tell your user both in one line. A tier is a size of model, not a
+  version. To look something up, list it or run a command: one or two tiers below yours, at low or
+  medium effort. To write, debug, review or decide: one tier below, at high effort and no higher;
+  use your own tier, still at high effort, if the work is risky or hard to check, or if one below is
+  the lightest. A checker is never on a lower tier than the work it checks. If the same work fails
+  its check twice and the task itself is right, give it once, with the evidence, to a fresh helper
+  one tier above the last, then stop and report. Unless your user names the model, stay within one
+  tier above yours and two below, even if a helper's own file says otherwise. Give each one goal,
+  its limits and the form of its answer, and open what it cites, or have another helper open it,
+  before you repeat its claims. Before you start more than one, open the `hand-work-to-subagents`
+  skill.
 
 ---
 
