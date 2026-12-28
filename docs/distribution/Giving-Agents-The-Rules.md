@@ -39,10 +39,6 @@ A repository can cover an agent too: where its `AGENTS.md` links to the universa
 agent without them to read them first. [Delivering Rules To Agents][research] says why it takes more
 than one way.
 
-> [!NOTE]
-> Before `v1.0.0` is released, the script installs only a candidate that you name, and the address in
-> the prompt leads nowhere.
-
 ---
 
 ## 💻 On A Computer
