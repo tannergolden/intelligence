@@ -27,8 +27,7 @@ _From a change to everyone who uses it._
 - **How it is released**, and how the version is chosen.
 - **How others take it up**: setting it up, calling it, and moving to a later release.
 
-What keeps running between changes goes in `operations/`, and what a reader looks up in
-`references/`.
+What keeps running between changes goes in `operations/`.
 
 ---
 
@@ -43,6 +42,14 @@ What keeps running between changes goes in `operations/`, and what a reader look
 | [Giving Agents The Rules](Giving-Agents-The-Rules.md)     | How to give the universal rules, prompts, skill and guard to any AI agent                                                                                     |
 
 <!-- end of generated block -->
+
+---
+
+## 🔗 See Also
+
+- [Operations](../operations/README.md): what keeps running between changes.
+- [Technical](../technical/README.md): how what is released is built.
+- [Documentation](../README.md): every page about how this repository works.
 
 ---
 
