@@ -33,12 +33,13 @@ Each folder has a section below, added with its first page.
 
 ## 🧭 Where To Start
 
-| To                                                         | Read                                                               |
-| :--------------------------------------------------------- | :----------------------------------------------------------------- |
-| Give an agent, a computer or a cloud environment the rules | [Giving Agents The Rules](distribution/Giving-Agents-The-Rules.md) |
-| Fix a failed `Agent files` check, or call it               | [Agent Files](distribution/Agent-Files.md)                         |
-| Add, change or drop a universal rule                       | [Rules](references/Rules.md)                                       |
-| Look into a question, or recheck an answer                 | [Research](research/README.md)                                     |
+| To                                                             | Read                                                                   |
+| :------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| Give an agent, a computer or a cloud environment the rules     | [Giving Agents The Rules](distribution/Giving-Agents-The-Rules.md)     |
+| Fix a failed `Agent files` check, or call it                   | [Agent Files](distribution/Agent-Files.md)                             |
+| Change a rule, a prompt or another shared file, and release it | [Changing The Shared Files](distribution/Changing-The-Shared-Files.md) |
+| Find out why a universal rule exists                           | [Rules](references/Rules.md)                                           |
+| Look into a question, or recheck an answer                     | [Research](research/README.md)                                         |
 
 ---
 
@@ -46,10 +47,11 @@ Each folder has a section below, added with its first page.
 
 How what is here reaches the agents.
 
-| Document                                                           | Covers                                                                                        |
-| :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| [Agent Files](distribution/Agent-Files.md)                         | What the shared check looks for in each repository, and how to call it                        |
-| [Giving Agents The Rules](distribution/Giving-Agents-The-Rules.md) | The setup script on a computer and in a cloud environment, and the prompt for everywhere else |
+| Document                                                               | Covers                                                                                        |
+| :--------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| [Agent Files](distribution/Agent-Files.md)                             | What the shared check looks for in each repository, and how to call it                        |
+| [Changing The Shared Files](distribution/Changing-The-Shared-Files.md) | Testing a rule, choosing the version, cutting a release, and taking one back                  |
+| [Giving Agents The Rules](distribution/Giving-Agents-The-Rules.md)     | The setup script on a computer and in a cloud environment, and the prompt for everywhere else |
 
 ---
 

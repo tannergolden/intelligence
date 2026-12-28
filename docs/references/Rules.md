@@ -125,8 +125,8 @@ and for WORK-010 and WORK-011 on December 27.
   shows that it works.
 - **Prefer a check or a setting where one can do the job.** A written rule is a request: an agent
   can miss it, and one that must hold needs something else to hold it too.
-- **Test a new wording against the old one** before it replaces it. Say so in the row when nobody
-  has.
+- **Test a new wording against the old one** before it replaces it, as [Changing The Shared
+  Files](../distribution/Changing-The-Shared-Files.md) shows. Say so in the row when nobody has.
 - **Drop a rule that changes nothing and guards against nothing serious.** Its ID is never used
   again.
 

@@ -84,9 +84,13 @@ standard behind it.
 
 ## 🔖 Releases
 
-Nothing is released yet. Releases will follow
-[Releases & Versioning](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md),
-so an agent can be given one fixed version.
+Nothing is released yet. This repository will follow
+[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (SemVer), and
+[Changing The Shared Files](docs/distribution/Changing-The-Shared-Files.md) says which change takes
+which version.
+
+Before each MINOR or MAJOR release after `v1.0.0`, its candidate runs on the owner's own computer and
+cloud environment for at least 7 full days from its publication. A PATCH doesn't wait.
 
 ---
 

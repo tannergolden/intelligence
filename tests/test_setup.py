@@ -160,6 +160,15 @@ class Updating(Update):
         self.update(script=f"export GIT_CONFIG_GLOBAL='{settings}'\n{self.script}")
         self.assertEqual(["v1.0.0"], self.installed())
 
+    def test_an_older_release_that_is_asked_for_stays_until_the_next_run(self):
+        self.release("v1.0.0", self.owner)
+        self.release("v1.1.0", self.owner)
+        self.update()
+        self.assertEqual("", self.update("v1.0.0").stderr)
+        self.assertEqual("v1.0.0", (self.here / "version").read_text("utf-8").strip())
+        self.update()
+        self.assertEqual("v1.1.0", (self.here / "version").read_text("utf-8").strip())
+
 
 class ACandidate(Update):
     def test_one_that_is_asked_for_stays_until_the_release_it_became(self):
