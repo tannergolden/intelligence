@@ -47,9 +47,12 @@ A rule marked **linked only** holds just where a repository's `AGENTS.md` links 
 ## 📖 Read First
 
 - **WORK-007 (linked only):** Before a task, look in your own skills and the repository's
-  `.agents/skills/` for one that fits it, and follow its `SKILL.md`. If a step was wrong, unclear or
-  missing, end your report with the exact change to that `SKILL.md`, the evidence for it, and an
-  offer to propose it in the skill's own repository; never edit an installed copy.
+  `.agents/skills/` for one that fits it, and follow its `SKILL.md`. For a pull request, a failing
+  check, a merge conflict, a promotion, a release, a hotfix, a plan, a bug, a review or research,
+  open `follow-the-standards` first, however short the request, even when a prompt fits too. If a
+  step was wrong, unclear or missing, end your report with the exact change to that `SKILL.md`, the
+  evidence for it, and an offer to propose it in the skill's own repository; never edit an installed
+  copy.
 - **RES-001:** Before any research, read `docs/research/` for a report that fits, and build on it.
   Save the result there as a Markdown report that says when its claims were last verified, and
   update a report that fits rather than add a second. If that date is missing or over three months
