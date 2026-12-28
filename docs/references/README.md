@@ -44,6 +44,14 @@ Steps to follow go in `distribution/` or `operations/`, and what was looked into
 
 ---
 
+## 🔗 See Also
+
+- [Operations](../operations/README.md): the steps that use what is listed here.
+- [Technical](../technical/README.md): how the parts fit together.
+- [Documentation](../README.md): every page about how this repository works.
+
+---
+
 <div align="center">
 
 **One place to look, kept true.**

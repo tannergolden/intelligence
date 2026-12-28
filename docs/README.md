@@ -47,6 +47,14 @@ a row, change the page it comes from.
 
 <!-- documentation index: written from the pages, so change a page and not this block -->
 
+## ⚖️ Decision Records
+
+The decisions that shaped this repository, and why each was made.
+
+More in [its README](adrs/README.md).
+
+---
+
 ## 🚚 Distribution
 
 How what this repository holds is checked, released and taken up.
@@ -58,6 +66,22 @@ More in [its README](distribution/README.md).
 | [Agent Files](distribution/Agent-Files.md)                             | What the Agent Files workflow checks in a repository, the section every AGENTS.md holds, how to call the workflow, and what to do about each problem it finds |
 | [Changing The Shared Files](distribution/Changing-The-Shared-Files.md) | How to change what every agent receives                                                                                                                       |
 | [Giving Agents The Rules](distribution/Giving-Agents-The-Rules.md)     | How to give the universal rules, prompts, skill and guard to any AI agent                                                                                     |
+
+---
+
+## 🌱 Introduction
+
+What to know before working on this repository.
+
+More in [its README](introduction/README.md).
+
+---
+
+## 🔧 Operations
+
+What keeps running between changes, and how to look after it.
+
+More in [its README](operations/README.md).
 
 ---
 
@@ -89,6 +113,14 @@ More in [its README](research/README.md).
 | [Rules For AI Agents](research/Rules-For-AI-Agents.md)               | Which rules are worth giving every AI coding agent, how they should be worded, and what a written rule cannot do                                            |
 | [Saving Tokens](research/Saving-Tokens.md)                           | What saves an AI coding agent tokens without making its work worse, which popular advice does harm, and why few savings belong in a rule                    |
 | [Writing Skills](research/Writing-Skills.md)                         | What makes a skill for AI agents get opened and followed, whether one skill can cover many jobs, and what a trial of the shared skill showed                |
+
+---
+
+## 📐 Technical
+
+How this repository is built, and how its parts fit together.
+
+More in [its README](technical/README.md).
 
 <!-- end of generated block -->
 

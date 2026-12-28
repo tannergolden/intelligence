@@ -128,9 +128,9 @@ here first.
 
 ## 🔗 See Also
 
-- [Giving Agents The Rules](Giving-Agents-The-Rules.md): the other ways an agent gets them. -
-  [Universal rules](../../.agents/AGENTS.md): what the section links to. - [Universal
-  Workflows](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md):
+- [Giving Agents The Rules](Giving-Agents-The-Rules.md): the other ways an agent gets them.
+- [Universal rules](../../.agents/AGENTS.md): what the section links to.
+- [Universal Workflows](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md):
   what every shared workflow holds to, and how a caller pins one.
 
 ---
