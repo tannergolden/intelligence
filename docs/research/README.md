@@ -60,6 +60,7 @@ Add each report here as it is written, with a line on the question it answers.
 | [Choosing Effort And Model](Choosing-Effort-And-Model.md)   | Whether an agent should say which effort level and model a task needs, and how to word that rule |
 | [Delivering Rules To Agents](Delivering-Rules-To-Agents.md) | How shared rules can reach each AI agent, and where `AGENTS.md` has to live                      |
 | [Prompts For Any Repository](Prompts-For-Any-Repository.md) | Which ready-made prompts are worth keeping, what a good one holds, and how an agent finds it     |
+| [Writing Skills](Writing-Skills.md)                         | What makes a skill get opened and followed, and how the shared one did in a trial                |
 
 ---
 
