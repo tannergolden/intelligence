@@ -51,17 +51,19 @@ verified: 2026-12-26
 
 ## 🗂️ Reports
 
-Add each report here as it is written, with a line on the question it answers.
+<!-- documentation index: written from the pages, so change a page and not this block -->
 
-| Report                                                      | Answers                                                                                          |
-| :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| [Rules For AI Agents](Rules-For-AI-Agents.md)               | Which rules every AI agent needs, how to word them, and what a written rule cannot do            |
-| [Saving Tokens](Saving-Tokens.md)                           | What saves tokens without making the work worse, and which popular advice does harm              |
-| [Choosing Effort And Model](Choosing-Effort-And-Model.md)   | Whether an agent should say which effort level and model a task needs, and how to word that rule |
-| [Delivering Rules To Agents](Delivering-Rules-To-Agents.md) | How shared rules can reach each AI agent, and where `AGENTS.md` has to live                      |
-| [Prompts For Any Repository](Prompts-For-Any-Repository.md) | Which ready-made prompts are worth keeping, what a good one holds, and how an agent finds it     |
-| [Writing Skills](Writing-Skills.md)                         | What makes a skill get opened and followed, and how the shared one did in a trial                |
-| [Handing Work To Subagents](Handing-Work-To-Subagents.md)   | When handing work to subagents pays, and which model and effort level each one should get        |
+| Document                                                    | Covers                                                                                                                                                      |
+| :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Choosing Effort And Model](Choosing-Effort-And-Model.md)   | Whether an AI agent should tell its user which effort level and model a task needs, and how to word a rule that makes the advice sound                      |
+| [Delivering Rules To Agents](Delivering-Rules-To-Agents.md) | How shared rules and skills can reach each AI coding agent, on a computer and in the cloud, why no standard does it yet, and where AGENTS.md has to live    |
+| [Handing Work To Subagents](Handing-Work-To-Subagents.md)   | When handing work to subagents pays, which model and effort level each one should get, and how to check what comes back, from published studies and a trial |
+| [Prompts For Any Repository](Prompts-For-Any-Repository.md) | Which ready-made prompts are worth keeping for work in any repository, what a good one holds, and how an agent comes to use the right one                   |
+| [Rules For AI Agents](Rules-For-AI-Agents.md)               | Which rules are worth giving every AI coding agent, how they should be worded, and what a written rule cannot do                                            |
+| [Saving Tokens](Saving-Tokens.md)                           | What saves an AI coding agent tokens without making its work worse, which popular advice does harm, and why few savings belong in a rule                    |
+| [Writing Skills](Writing-Skills.md)                         | What makes a skill for AI agents get opened and followed, whether one skill can cover many jobs, and what a trial of the shared skill showed                |
+
+<!-- end of generated block -->
 
 ---
 
