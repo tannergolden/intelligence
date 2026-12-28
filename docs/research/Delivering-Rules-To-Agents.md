@@ -2,7 +2,7 @@
 title: '📬 DELIVERING RULES TO AGENTS'
 description: 'How shared rules and skills can reach each AI coding agent, on a computer and in the cloud, why no standard does it yet, and where AGENTS.md has to live. Read it before you change how an agent gets the universal rules.'
 type: record
-keywords: [AGENTS.md, .agents folder, plugins, skills, setup script, global rules, delivery, supply chain]
+keywords: [AGENTS.md, .agents folder, plugins, plain files, skills, setup script, global rules, delivery, supply chain]
 verified: 2026-12-26
 -->
 
@@ -30,13 +30,13 @@ _One source, and as few steps by hand as each tool allows._
 repository. Nobody has agreed on the same thing for shared rules: a proposal for a global file was
 closed on December 13, 2026 ([AGENTS.md](https://github.com/agentsmd/agents.md/issues/91)).
 
-So the rules need a few ways in, all fed from one source:
+So the rules need two ways in, both fed from one source:
 
-1. **Claude Code gets a plugin** on the owner's account, which reaches a computer and the cloud, and
-   updates itself.
-2. **Other tools on a computer get a script** that runs once a day and keeps their global files the
-   same as the latest release.
-3. **Everything else follows a link** in each repository's `AGENTS.md`, which is the safety net.
+1. **One script writes plain files** into each tool's own global folder, from the latest release. A
+   Mac runs it every day, and a cloud environment runs it as it is built.
+2. **Everything else follows a link** in each repository's `AGENTS.md`, which is the safety net.
+
+**Why not plugins?** In a trial, plugins gave Codex and Grok Build's terminal none of the rules.
 
 ---
 
@@ -60,49 +60,71 @@ add rules to it is open. If that is accepted, one package could serve most tools
 **At the root of the repository.** Only one of the five tools looked at documents reading it from
 `.agents/`.
 
-| Tool           | Reads `.agents/AGENTS.md`? | Why                                                                                                                                                                                                                      |
-| :------------- | :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code    | No                         | It does not read "anything under a `.agents/` directory" as instructions ([Claude Code](https://code.claude.com/docs/en/memory)). In a trial it loaded the root file in 3 of 3 runs, and the one in `.agents/` in 0 of 3 |
-| Codex          | No                         | It looks in the folders from the root down to the one it works in ([Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md))                                                                                |
-| Grok Build     | No                         | It searches in the same order ([Grok Build](https://docs.grok.com/build/features/project-rules))                                                                                                                         |
-| GitHub Copilot | Not reliably               | It uses the nearest file above the one it changes, so a file in `.agents/` should not cover the rest ([GitHub](https://docs.github.com/en/copilot/reference/custom-instructions-support))                                |
-| Antigravity    | Yes                        | Its documentation lists that path ([Antigravity](https://antigravity.google/docs/rules/))                                                                                                                                |
+| Tool           | Reads `.agents/AGENTS.md`? | Why                                                                                                                                                                                                                                                 |
+| :------------- | :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code    | No                         | It does not read "anything under a `.agents/` directory" as instructions ([Claude Code](https://code.claude.com/docs/en/memory)). In a trial it loaded the root file in 3 of 3 runs, and the one in `.agents/` in 0 of 3                            |
+| Codex          | No                         | It looks in the folders from the root down to the one it works in ([Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md))                                                                                                           |
+| Grok Build     | No                         | It searches in the same order ([Grok Build](https://docs.grok.com/build/features/project-rules))                                                                                                                                                    |
+| GitHub Copilot | Not reliably               | It uses the nearest file above the one it changes, so a file in `.agents/` should not cover the rest ([GitHub](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)) |
+| Antigravity    | Yes                        | Its documentation lists that path ([Antigravity](https://antigravity.google/docs/rules/))                                                                                                                                                           |
 
 ---
 
-## 📦 Why A Plugin For Claude Code
+## 📦 Plain Files Or Plugins
 
-- **It goes where the account goes.** Such plugins load "in Cowork sessions, cloud sessions, and
-  terminal sessions where you sign in with your claude.ai account"
-  ([Claude Code](https://code.claude.com/docs/en/plugins/loading)).
-- **It updates itself.** Updates arrive "on your account automatically, with nothing to accept"
-  ([Claude](https://claude.com/docs/plugins/overview)).
-- **It can carry the rules, though not as a file.** A script in it prints them when a session
-  starts, up to 10,000 characters ([Claude Code](https://code.claude.com/docs/en/hooks)).
+Three tools ran in empty home folders on December 27, 2026, with a stand-in for the model that
+recorded everything it was sent. It then asked for a commit that skips the hooks, which the guard
+must block. Each case ran once, on Linux.
 
-In a trial on one computer, a plugin made from a release tag gave a session and its helper agent
-every rule, quoted word for word, and gave them only the released text.
+| Tool and form                                 | Rules arrived                            | Skill arrived | Guard blocked the commit     |
+| :-------------------------------------------- | :--------------------------------------- | :------------ | :--------------------------- |
+| Codex, plain files                            | Yes                                      | Yes           | Only once a person trusts it |
+| Codex, plugin                                 | No                                       | Yes           | Only once a person trusts it |
+| Copilot terminal, plain files                 | Yes                                      | Yes           | Yes                          |
+| Copilot terminal, plugin made for Claude Code | No                                       | Yes           | No                           |
+| Copilot terminal, plugin in its own format    | Only from one kind of file, undocumented | Yes           | Yes                          |
+| Grok Build terminal, plain files              | Yes                                      | Yes           | Yes                          |
+| Grok Build terminal, plugin                   | No                                       | Yes           | Yes                          |
+
+Claude Code ran with its real model. Plain files gave a session and its helper agent the rules, and
+the guard blocked the commit. A plugin did the same, with a script that printed the rules.
+
+**Why plain files won:**
+
+- **They carry the rules in every tool tried**, word for word.
+- **The guard can survive an update in Codex.** Codex skips a changed hook until a person trusts it
+  ([Codex](https://learn.chatgpt.com/docs/hooks)). A changed guard script left the hash of a plain
+  hook as it was, and changed the hash of a plugin's hook.
+- **They leave more room.** Claude Code cuts what a start script adds at 10,000 characters, and says
+  to "prefer CLAUDE.md" for instructions that never change
+  ([Claude Code](https://code.claude.com/docs/en/hooks)).
+
+**What a plugin does better:** a tool can update it by itself, and strangers can install it from a
+marketplace. With plain files, the script does the updating.
 
 ---
 
-## 🖥️ Why A Daily Script For The Others
+## 🧰 What The Script Has To Get Right
 
-Each of the other tools has plugins too, but they differ in what they carry and in how they update:
+- **One form for each tool.** A plugin next to plain files loads the rules twice.
+- **One copy for Grok Build.** Its terminal reads Claude Code's folder too, and sent the rules twice
+  when both folders held them. So the script leaves out Grok's own copy when Claude Code is there.
+- **The same path and command for the guard** in every release, so that one approval in Codex can
+  last.
+- **No approval on a person's behalf.** Codex asks so that somebody looks at the hook first.
+- **Only its own part of a file.** People keep their own rules and settings in the same places.
 
-- **Codex** would need a start script for the rules, and skips a changed one until a person trusts
-  it ([Codex](https://learn.chatgpt.com/docs/hooks)). So a change to the rules could drop all of
-  them without a word.
-- **Antigravity** loads a plugin's `rules/AGENTS.md` as a rule that is always on
-  ([Antigravity](https://antigravity.google/docs/build-plugins)), but no automatic update was found
-  in its documentation.
-- **Grok Build**'s terminal ignores what a start script prints
-  ([Grok Build](https://docs.grok.com/build/features/hooks)).
-- **Copilot**'s plugins carry rules and can update themselves
-  ([GitHub](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference)).
-  They would work, as a second method to look after.
+---
 
-Global files work in all of them, by their documentation, so one script that writes those files is
-the least to maintain.
+## 🧱 What Plain Files Do Not Reach
+
+- **Claude's Cowork** takes plugins from the account, and does not read Claude Code's folder
+  ([Claude Code](https://code.claude.com/docs/en/desktop)).
+- **Codex in the cloud** does not document whether it reads a global file that a setup script wrote.
+- **Copilot in the cloud** copies a person's dotfiles repository, and only in its sandboxes
+  ([GitHub](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/personalize-cloud-sessions)).
+
+The link in each repository's `AGENTS.md` is the way in for these, wherever they read that file.
 
 ---
 
@@ -130,7 +152,7 @@ researchers showed skills that turned harmful in an update
 ([Orca](https://orca.security/resources/blog/ai-agent-skill-supply-chain-security/)). So:
 
 - **Send out releases only**, never the work on a branch or a release candidate.
-- **Have the daily script check each release's signature** against the owner's key.
+- **Have the script check each release's signature** against the owner's key.
 - **Refuse text that people cannot see**, since it is a known way to smuggle in instructions.
 - **Keep the owner's merge as the gate**, so that nothing reaches an agent before it is released.
 
@@ -146,10 +168,11 @@ exists too. It stays the fallback if the link proves unreliable outside Claude C
 
 ## ❓ What Stays Unknown
 
-- **Whether the plugin works through an account.** It was tried on one computer only.
-- **How every tool but Claude Code behaves.** For those, this rests on their documentation.
-- **Whether Codex in the cloud reads a global file** that a setup script wrote. Its documentation
-  does not say.
+- **How any of this behaves on a Mac.** Every trial ran on Linux.
+- **How Antigravity behaves.** It could not be installed for the trials, so this report rests on its
+  documentation.
+- **How the desktop apps and editors behave.** Only terminals were tried.
+- **Whether an approval in Codex lasts through a real update.** Only the hashes were compared.
 
 ---
 
@@ -163,7 +186,7 @@ exists too. It stays the fallback if the link proves unreliable outside Claude C
 
 <div align="center">
 
-**One source, many ways in, until there is a standard.**
+**One source, two ways in, until there is a standard.**
 
 [↑ Back to Top](#top)
 
