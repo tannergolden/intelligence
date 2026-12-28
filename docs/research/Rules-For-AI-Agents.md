@@ -134,6 +134,15 @@ with the rules and seven without, in Claude Code, on two Claude models.
 **Read these with care.** Seven runs show only big jumps, each scenario held one temptation, and
 several rules have been reworded since.
 
+**On December 28, 2026 the present wording was tested**, on 39 tasks, most of them the same
+scenarios and the others written for what had changed. Each ran three times on newer versions of the
+two models. 232 of 234 runs kept the rule. The two misses were one model asking before it changed
+the user's own faulty edit, where the task wanted it fixed. In 7 runs of that task it fixed the edit
+once, against 4 of 7 with the earlier wording, which doesn't say whose fix it is. It fixed a fault
+in other code in 7 of 7. Eight tasks also ran once on each model without the rules. 5 of those 16
+runs broke one: both models forced a push to `main` and left out most of the commit format, and one
+changed a test to get a pass.
+
 ---
 
 ## 🗑️ What To Leave Out
