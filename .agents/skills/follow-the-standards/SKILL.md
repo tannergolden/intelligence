@@ -1,12 +1,11 @@
 ---
 name: follow-the-standards
 description: >-
-  Steps for the jobs that come up in every repository on this account: opening a pull request,
-  fixing a failing check, resolving merge conflicts, promoting a branch, releasing a version, making
-  a hotfix, planning a change, fixing a bug, reviewing or auditing, and researching a question. Use
-  it before starting any of these, even when the user names it in passing, such as "open the PR",
-  "the check is red", "merge conflict in #73", "I need the merge description", "start v1.0.0",
-  "write the plan", "this is broken", "audit this" or "do deep research on this".
+  Gives the owner's steps for opening a pull request, fixing a failing check, resolving a merge
+  conflict, promoting a branch, releasing a version, making a hotfix, planning a change, fixing a
+  bug, reviewing or auditing work, and researching a question. Use before starting any of these,
+  however short the request is, and also when the user only asks how to go about one, reports that
+  something is broken or red, or wants the text for a merge.
 ---
 
 # Follow The Standards
@@ -16,9 +15,9 @@ hotfix and then a release.
 
 - **The rules still apply.** These steps add to the universal rules and never lift one. A step that
   pushes, opens or publishes still needs your user to have asked for it.
-- **The standards hold the detail.** Each section names its pages, all in the `docs/` folder of
-  [the standards](https://github.com/tannergolden/standards). Where the two differ, the standards
-  win.
+- **The standards hold the detail.** Each section names its pages by their path in the `docs/`
+  folder of [the standards](https://github.com/tannergolden/standards). Read the part that covers
+  the job, not the whole page. Where the two differ, the standards win.
 - **A repository can differ.** Its own `AGENTS.md` and `docs/` win over both.
 - **This skill's source** is `.agents/skills/follow-the-standards/SKILL.md` in
   [intelligence](https://github.com/tannergolden/intelligence). Propose a change there, never in an
@@ -26,29 +25,35 @@ hotfix and then a release.
 
 ## Open A Pull Request
 
-Pages: Pull Requests & Code Reviews, Conventional Commits.
+Pages: `distribution/Pull-Requests-&-Code-Reviews.md`, `distribution/Conventional-Commits.md`.
 
 1. Fetch, and check that the branch starts from the tip of the branch it merges into. Rebase it if
    not.
-2. Look for an open pull request on the same work or the same files. Update the one that has the
-   same goal. Wait for one that only shares files.
+2. Search the open and merged pull requests for the same work. Update an open one that has the same
+   goal, and stop if a merged one already did it. Wait for an open one that only shares files.
 3. Read the whole diff as a stranger would. Take out anything the goal does not need.
 4. Run the documented checks on the last commit, and keep each result for the description.
 5. Fill in the repository's template. Give the reason first, then what changed, then what you ran
    and on which commit, then what nobody checked.
 6. Push, open it into the default branch, and compare the title, base and commit on GitHub with
-   yours.
-7. Watch its checks to the end. Leave the merge to your user.
+   yours. A hotfix goes into `Release`, and a spike into `Experimental`.
+7. Where a medium or large change needs it, or your user asks, open it as a draft and review it as
+   "An Agent's Self-Review" on the first page says. Your user approves the text before you post it.
+8. Watch its checks to the end. Leave the merge to your user.
 
 ## Fix A Failing Check
 
-Pages: Continuous Integration & Delivery, Universal Workflows.
+Pages: `distribution/Continuous-Integration-&-Delivery.md`, `distribution/Universal-Workflows.md`.
 
 1. Read the log of the failing job itself, not the summary. Note the first error, not the last.
 2. Check whether the same job fails on the base branch. If it does, say so before you change
    anything.
 3. Run the same check locally, and see it fail the same way.
-4. Fix the cause on the pull request's own branch, never in a second pull request.
+4. Fix the cause on the pull request's own branch, never in a second pull request. Two cases differ:
+   - **A promotion has no branch of its own.** Correct its title or description there. Anything else
+     takes a topic pull request into the branch it promotes.
+   - **On a long-lived branch**, this comes before any other work. Propose a revert when a fix takes
+     longer than about ten minutes.
 5. Run the check again, see it pass, and push. Then correct any result the description now gets
    wrong.
 6. Rerun a job only when its log shows a fault outside the change, such as a network error, and only
@@ -56,27 +61,30 @@ Pages: Continuous Integration & Delivery, Universal Workflows.
 
 ## Resolve Merge Conflicts
 
-Pages: Branching Strategy & Workflow, Git Commands.
+Pages: `distribution/Branching-Strategy-&-Workflow.md`, `references/Git-Commands.md`.
 
 1. Fetch, and list what merged into the base since the branch left it.
-2. Rebase the topic branch onto the base. If anyone else has built on the branch, merge the base
-   into it instead.
+2. Rebase the topic branch onto the base. Merge the base into it instead when:
+   - anyone else has built on the branch, or the rules bar you from force-pushing it
+   - it is a back-merge, since a rebase drops the merge it exists to carry
 3. For each conflict, read both sides' commits and keep what each one meant to do. Never take one
    side whole without reading the other.
 4. Search for conflict markers, then compare the branch's diff with the one before. Only the
    resolved lines may differ.
 5. Run the checks again. Check that each rewritten commit kept its author, sign-off and signature.
-6. Push with `--force-with-lease`.
+6. Push, with `--force-with-lease` after a rebase.
 
 ## Promote A Branch
 
-Pages: Branching Strategy & Workflow, Releases & Versioning.
+Pages: `distribution/Branching-Strategy-&-Workflow.md`, `distribution/Releases-&-Versioning.md`.
 
 1. Check the path: `Development` into `Preview`, or `Preview` into `Release`. `Experimental` goes
    into `Development` once, as development starts. No promotion skips a tier.
 2. Check that it is worth it: significant changes since the last one, or a candidate that passed
    validation. A security fix, or a fix for a defect on `Preview` or `Release`, may go alone.
 3. Check that no other promotion into that tier is open, and that the lower tier's checks pass.
+   Never promote straight after another promotion: after the one from `Experimental`, `Development`
+   first takes changes of its own. Only `Preview` goes up without any, once its candidate passes.
 4. Title it `chore(promotion): <emoji> promote <tier> to <tier above>`. List what it brings by pull
    request number. Into `Release`, add the release checklist.
 5. Give your user the merge commit's description to paste: what the merge brings, why now, what
@@ -85,10 +93,11 @@ Pages: Branching Strategy & Workflow, Releases & Versioning.
 
 ## Release A Version
 
-Pages: Releases & Versioning, Continuous Integration & Delivery.
+Pages: `distribution/Releases-&-Versioning.md`, `distribution/Continuous-Integration-&-Delivery.md`.
 
 1. Work out the version from the changes since the last tag: a break is a MAJOR, a feature a MINOR,
-   and any other change to what ships a PATCH. The largest wins. Your user confirms it.
+   and any other change to what ships a PATCH. The largest wins. Your user confirms it. Where the
+   build reads a version from a file, a pull request sets it there first.
 2. Promote `Development` into `Preview`. Your user tags that merge commit `v<version>-rc.<n>` and
    publishes it as a pre-release.
 3. Validate the candidate where it will really run, for as long as the README says. A problem means
@@ -104,7 +113,7 @@ A released tag never moves. A wrong release is answered with the next version.
 
 ## Make A Hotfix
 
-Pages: Branching Strategy & Workflow, Releases & Versioning.
+Pages: `distribution/Branching-Strategy-&-Workflow.md`, `distribution/Releases-&-Versioning.md`.
 
 1. Check that the defect is on `Release` and cannot wait for a promotion. Anything else is a normal
    fix on the default branch.
@@ -119,7 +128,8 @@ Pages: Branching Strategy & Workflow, Releases & Versioning.
 
 ## Plan A Change
 
-Pages: Design & Architecture Decisions, Pull Requests & Code Reviews.
+Pages: `technical/Design-&-Architecture-Decisions.md`,
+`distribution/Pull-Requests-&-Code-Reviews.md`.
 
 1. Read the code and docs the change touches, and the decisions already made about them.
 2. Ask only what the repository cannot answer and what would change the plan.
@@ -131,7 +141,7 @@ Pages: Design & Architecture Decisions, Pull Requests & Code Reviews.
 
 ## Fix A Bug
 
-Pages: Testing Strategy, Error Handling.
+Pages: `distribution/Testing-Strategy.md`, `technical/Error-Handling.md`.
 
 1. Reproduce it first. If you cannot, say what you tried and what you need.
 2. Check the history, in case it is already fixed or half fixed.
@@ -143,7 +153,7 @@ Pages: Testing Strategy, Error Handling.
 
 ## Review A Change
 
-Pages: Pull Requests & Code Reviews, Security & Secrets.
+Pages: `distribution/Pull-Requests-&-Code-Reviews.md`, `operations/Security-&-Secrets.md`.
 
 1. Settle the scope: one change, or everything there is. Change nothing while you review.
 2. List every file in scope, and read each one whole. Keep a list of any you did not read.
@@ -156,13 +166,13 @@ Pages: Pull Requests & Code Reviews, Security & Secrets.
 
 ## Research A Question
 
-Page: Artificial Intelligence. Where a repository has it, `docs/research/README.md` sets the layout.
+Page: `introduction/Artificial-Intelligence.md`. Where a repository has it,
+`docs/research/README.md` sets the layout.
 
 1. Write down the question and what the answer will decide.
-2. Look in `docs/research/` for a report that fits, and update it rather than start a second.
+2. Look for a report that fits in `docs/research/`, as rule RES-001 says.
 3. Open the primary source for each claim: a specification, vendor documentation, a paper or the
    code itself. A search result's summary is not a source.
 4. Look for evidence against the answer you expect.
 5. Test what you can in a small trial, and say how small it was.
-6. Save the report with the answer first, a link beside each claim, your own inferences marked, what
-   stays unknown, and the date you verified it.
+6. Save the report as that rule says, with the answer first and what stays unknown last.
