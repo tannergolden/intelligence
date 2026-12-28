@@ -198,8 +198,8 @@ class TurningOnTheGuard(Install):
     def test_claude_code_runs_it_for_the_tools_it_judges_and_no_others(self):
         self.install()
         (group,) = json.loads(self.read(COMMANDS["claude"][0]))["hooks"]["PreToolUse"]
-        judged = "Bash PowerShell Read Grep Edit MultiEdit Write NotebookEdit mcp__github__x"
-        for tool in (*judged.split(), "Agent", "Glob", "TodoWrite", "WebSearch"):
+        judged = "Agent Bash PowerShell Read Grep Edit MultiEdit Write NotebookEdit mcp__github__x"
+        for tool in (*judged.split(), "Glob", "TodoWrite", "WebSearch"):
             with self.subTest(tool=tool):
                 self.assertEqual(tool in judged, bool(re.search(group["matcher"], tool)))
 

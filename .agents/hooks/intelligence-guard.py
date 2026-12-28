@@ -22,6 +22,8 @@ It blocks, by the rule behind each:
   `core.hooksPath` for that one command, or a variable that tells a hook manager to stand aside, and
   a change that takes out this guard or switches off the hooks that run it
 - OPS-005: a push of every branch or every tag at once, which publishes more than anyone asked for
+- WORK-008: a helper agent started above high effort, or on a model more than one tier above the
+  session's own or two below, unless the brief says that the user asked for it
 
 It reads a line the way a shell on macOS or Linux would, and again the way PowerShell and `cmd` do,
 for the deletes, login files and downloads that those spell their own way.
@@ -62,6 +64,15 @@ CONTENT_KEYS = ("CodeContent", "Content", "content", "contents", "file_text")
 READING_TOOL = re.compile(r"read|view|grep|search|cat|open", re.I)
 COMMAND_KEYS = ("command", "CommandLine", "cmd")
 PATCH = "*** Begin Patch"  # how the patch starts that Codex sends where a command would be
+
+# The tools that start a helper agent, and what each calls the helper's effort level.
+STARTS_HELPER = re.compile(r"(?:^|[._])(?:agent|task|spawn_agent|spawn_subagent)$", re.I)
+EFFORT_KEYS = ("effort", "reasoning_effort", "reasoningEffort")
+TOO_MUCH_EFFORT = {"xhigh", "max", "ultra"}
+ASKED_FOR = "asked for by the user"
+# The sizes of model each maker sells, from the strongest to the lightest. A name missing here is
+# never judged, so a model that comes out later passes until it is added.
+TIERS = (("fable", "opus", "sonnet", "haiku"), ("astra", "sol", "luna"))
 
 # Programs that run another command, with the flags of theirs that take a value.
 WRAPPERS = {
@@ -375,6 +386,7 @@ class Call:
     tool: str
     arguments: dict
     folder: Path
+    model: str = ""  # the session's own, which Claude Code and Codex send along
 
 
 @dataclasses.dataclass(frozen=True)
@@ -452,6 +464,7 @@ def read_call(payload: dict) -> Call:
         tool=str(value_of(payload, TOOL_KEYS) or ""),
         arguments=arguments if isinstance(arguments, dict) else {},
         folder=Path(str(payload.get("cwd") or os.getcwd())),
+        model=str(payload.get("model") or ""),
     )
 
 
@@ -646,6 +659,7 @@ def judge(call: Call) -> Denial | None:
             judge_reading(call)
             or judge_changes(call)
             or judge_github_tool(call.tool.lower(), call.arguments)
+            or judge_helper(call)
         )
     commands = commands_in(line, call.folder)
     for command in commands:
@@ -1646,6 +1660,45 @@ def straight_to(branch: str) -> Denial:
         "OPS-001",
         f"this writes straight to `{branch}`, a protected branch",
         "Push a branch of your own, and open a pull request if your user asked for one",
+    )
+
+
+# --- Helper agents --------------------------------------------------------------------------------
+
+
+def judge_helper(call: Call) -> Denial | None:
+    """The start of a helper agent, by the model and the effort level it is given."""
+    if not STARTS_HELPER.search(call.tool) or any(
+        ASKED_FOR in text.lower() for text in texts(call.arguments)
+    ):
+        return None
+    effort = str(value_of(call.arguments, EFFORT_KEYS) or "").lower()
+    if effort in TOO_MUCH_EFFORT:
+        return beyond(f"a helper at `{effort}` effort is above the limit, which is high")
+    model = str(call.arguments.get("model") or "")
+    for tiers in TIERS:
+        own, given = tier_of(call.model, tiers), tier_of(model, tiers)
+        if own is None or given is None:
+            continue
+        if given < own - 1:
+            return beyond(f"`{model}` is more than one tier above your own model")
+        if given > own + 2:
+            return beyond(f"`{model}` is more than two tiers below your own model")
+    return None
+
+
+def tier_of(model: str, tiers: tuple[str, ...]) -> int | None:
+    """A model's place among these sizes, whatever version its name holds."""
+    parts = re.split(r"[^a-z]+", model.lower())
+    return next((place for place, size in enumerate(tiers) if size in parts), None)
+
+
+def beyond(problem: str) -> Denial:
+    return Denial(
+        "WORK-008",
+        problem,
+        "Choose one inside the limits. Only if your user named this model or level, start it again "
+        f"with `{ASKED_FOR}` in the brief",
     )
 
 

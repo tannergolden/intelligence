@@ -91,10 +91,10 @@ def guard_hooks():
     def grok(settings, _):
         settings.update(hooks={"PreToolUse": [{"hooks": [hook]}]})
 
-    claude = "^(Bash|PowerShell|Read|Grep|Edit|MultiEdit|Write|NotebookEdit|mcp__.*)$"
+    claude = "^(Agent|Task|Bash|PowerShell|Read|Grep|Edit|MultiEdit|Write|NotebookEdit|mcp__.*)$"
     return {
         ".claude": (".claude/settings.json", in_a_list(claude)),
-        ".codex": (".codex/hooks.json", in_a_list("^(Bash|apply_patch|Edit|Write|mcp__.*)$")),
+        ".codex": (".codex/hooks.json", in_a_list("^(Agent|Bash|apply_patch|Edit|Write|mcp__.*)$")),
         ".copilot": (".copilot/hooks/intelligence.json", copilot),
         ".gemini": (".gemini/config/hooks.json", antigravity),
         ".grok": (".grok/hooks/intelligence.json", grok),
