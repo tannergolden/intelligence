@@ -37,7 +37,7 @@ release. The [README](README.md) says what is here.
 | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.agents/AGENTS.md`             | All of it, so that no two rules clash, and [Rules](docs/references/Rules.md) for the reason behind each. Then [Changing The Shared Files](docs/distribution/Changing-The-Shared-Files.md), on how to test and title it |
 | `.agents/PROMPTS.md`            | [Writing Prompts](docs/references/Writing-Prompts.md), on what a good prompt holds and how to test one                                                                                                                 |
-| The skill in `.agents/skills/`  | All of it, and the [standards](https://github.com/tannergolden/standards) page each section names                                                                                                                      |
+| A skill in `.agents/skills/`    | All of it, and any [standards](https://github.com/tannergolden/standards) page a section names                                                                                                                         |
 | The guard in `.agents/hooks/`   | The text at its top, which says what it blocks and why, and `tests/test_guard.py`                                                                                                                                      |
 | The scripts in `.agents/setup/` | The text at the top of each, and [Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md), which tells people how to use them                                                                           |
 | The shared check in `.github/`  | [Agent Files](docs/distribution/Agent-Files.md) and [Universal Workflows](https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md)                                                |
@@ -71,7 +71,7 @@ the documents: Content Checks does that on the pull request.
 - **Leave no blank in a universal prompt**, except in Use A Prompt By Name. Say where the agent
   finds a detail, or have it ask. A prompt only one repository needs goes on that repository's own
   page.
-- **Keep the skill under 200 lines**, with the detail left in the standards, and give it steps
+- **Keep each skill under 200 lines**, with the detail left in the standards, and give it steps
   rather than rules. A step that repeats a rule goes stale when the rule changes.
 - **Give each thing the guard blocks a test for what it stops and one for what it lets through.** A
   guard that stops ordinary work gets switched off. Add it to the list at the top of the script and

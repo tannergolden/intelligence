@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the universal rules, the skill, the prompts and the guard for every agent on this machine, and
+# Install the universal rules, the skills, the prompts and the guard for every agent on this machine, and
 # keep them at the latest release.
 #
 # On a Mac, run it once with `sh setup.sh`. It then runs again every day at 9 am, or when the Mac next

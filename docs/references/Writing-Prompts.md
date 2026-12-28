@@ -34,7 +34,7 @@ Not everything belongs in a prompt:
 | :------------------------------------------------ | :-------------------------------------------------------------------------------------------- |
 | One task a person asks for, in any repository     | The universal page                                                                            |
 | A task that needs one repository's files or tools | That repository's own `.agents/PROMPTS.md`                                                    |
-| Fixed steps, such as opening a pull request       | [The skill](../../.agents/skills/follow-the-standards/SKILL.md)                               |
+| Fixed steps, such as opening a pull request       | A skill, such as [Follow The Standards](../../.agents/skills/follow-the-standards/SKILL.md)   |
 | Something that holds for every task               | [The universal rules](../../.agents/AGENTS.md), or the repository's `AGENTS.md` if only there |
 
 ---

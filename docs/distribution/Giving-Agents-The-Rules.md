@@ -93,7 +93,7 @@ any agent you start. Then tell me in one line how many rules you loaded. If you 
 say so and stop.
 ```
 
-It gives the agent the rules alone, without the skill or the guard. If the agent can't open the
+It gives the agent the rules alone, without the skills or the guard. If the agent can't open the
 address, attach [the rules](../../.agents/AGENTS.md) to your message instead.
 
 ---
@@ -137,7 +137,7 @@ cloud environment, delete the pasted text from the setup script instead.
 
 ## 🔗 See Also
 
-- [README](../../README.md): what the rules, the prompts, the skill and the guard each do.
+- [README](../../README.md): what the rules, the prompts, the skills and the guard each do.
 - [Delivering Rules To Agents][research]: what was tried, and what each agent and cloud supports.
 - [Rules](../references/Rules.md): why each universal rule exists.
 
