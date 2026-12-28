@@ -71,27 +71,58 @@ own files in the whole repository. An emoji made of several characters passes.
 
 ## 📞 Calling It
 
-Add this job to the repository's 🔀 Pull Request and 📤 Push callers, at a release's version tag:
+Give it a caller of its own, `.github/workflows/agent-files.yml`, named 🤖 Agent Files in every
+repository. Copy it whole, and pin each workflow to a release's version tag:
 
 ```yaml
+name: 🤖 Agent Files
+
+# Checks the files that tell AI agents how to work, and tracks a failure on a push in an issue.
+
+on:
+  pull_request:
+  push:
+    branches: [Experimental, Development, Preview, Release]
+
+permissions: {}
+
+concurrency:
+  # One group per pull request, so a later push cancels the run it supersedes. Each push run gets a
+  # group of its own, so every commit that lands is checked.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   agent-files:
     name: agent-files
     permissions:
       contents: read # check out the repository
     uses: tannergolden/intelligence/.github/workflows/agent-files.yml@<version>
+
+  ci-failure:
+    name: ci-failure
+    needs: agent-files
+    # Runs after the check, whatever its result.
+    if: always()
+    permissions:
+      actions: read # read the results of this run's other jobs
+      issues: write # open, comment on and close the tracking issue
+    uses: tannergolden/.github/.github/workflows/ci-failure.yml@<version>
 ```
 
-In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so that it skips on a closed
-pull request. In 📤 Push, add the job to what `ci-failure` needs, so that a failure opens an issue.
+The `ci-failure` job is the one [`.github`](https://github.com/tannergolden/.github) shares, so its
+version is `.github`'s and not this repository's. It opens an issue when a push fails, and a pull
+request skips it.
 
 The check is then named `agent-files / Agent files`. To have it block a merge, add that name to the
 repository's rulesets by hand: the ⚙️ Settings run doesn't add it by itself, and keeps it once it is
-there. The release you pin sets the words of the section, so a repository meets a change to them when
-it moves its pin.
+there. The release you pin sets the words of the section, so a repository meets a change to them
+when it moves its pin.
 
-This repository calls it with `$/`, which means its own copy at the same commit, so a change to the
-check is tried here first.
+This repository's own caller is
+[`.intelligence-agent-files.yml`](../../.github/workflows/.intelligence-agent-files.yml). It calls
+the check with `$/`, which means its own copy at the same commit, so a change to the check is tried
+here first.
 
 ---
 
