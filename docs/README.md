@@ -39,6 +39,7 @@ Each folder has a section below, added with its first page.
 | Fix a failed `Agent files` check, or call it                   | [Agent Files](distribution/Agent-Files.md)                             |
 | Change a rule, a prompt or another shared file, and release it | [Changing The Shared Files](distribution/Changing-The-Shared-Files.md) |
 | Find out why a universal rule exists                           | [Rules](references/Rules.md)                                           |
+| Write or change a prompt                                       | [Writing Prompts](references/Writing-Prompts.md)                       |
 | Look into a question, or recheck an answer                     | [Research](research/README.md)                                         |
 
 ---
@@ -59,9 +60,10 @@ How what is here reaches the agents.
 
 What each part holds, and why.
 
-| Document                     | Covers                                                                                                 |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------- |
-| [Rules](references/Rules.md) | Why each universal rule exists, how good its evidence is, what else enforces it, and how to change one |
+| Document                                         | Covers                                                                                                 |
+| :----------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| [Rules](references/Rules.md)                     | Why each universal rule exists, how good its evidence is, what else enforces it, and how to change one |
+| [Writing Prompts](references/Writing-Prompts.md) | What to put in a prompt, what to leave out, how to test it, and which page it goes on                  |
 
 ---
 
