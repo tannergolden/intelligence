@@ -39,16 +39,13 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
   forbids before it runs, such as a forced push, a deleted home folder or a key written into a file.
 - **[Setup](.agents/setup/setup.sh)** is one script that installs all of it for Claude Code, Codex,
   Copilot, Antigravity and Grok Build, from the latest release the owner signed. A Mac runs it again
-  every day. It waits for `v1.0.0`.
+  every day.
 - **[Agent Files](docs/distribution/Agent-Files.md)** is a check other repositories call. It fails
   when an `AGENTS.md` loses its link here, or a file holds something an agent reads and a person
   can't see.
 - **[Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md)** says how to run the
   script on a computer or in a cloud environment, and holds the prompt to paste into any other
   agent.
-
-> [!NOTE]
-> The first version is being built on `Experimental`. A part is listed on this page once it is here.
 
 ---
 
@@ -86,10 +83,8 @@ standard behind it.
 
 ## 🔖 Releases
 
-Nothing is released yet. This repository will follow
-[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (SemVer), and
-[Changing The Shared Files](docs/distribution/Changing-The-Shared-Files.md) says which change takes
-which version.
+Releases follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (SemVer), as
+[Changing The Shared Files](docs/distribution/Changing-The-Shared-Files.md) explains.
 
 Before each MINOR or MAJOR release after `v1.0.0`, its candidate runs on the owner's own computer and
 cloud environment for at least 7 full days from its publication. A PATCH doesn't wait.
