@@ -40,6 +40,8 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
 - **[The setup script](.agents/setup/setup.sh)** installs all of it for Claude Code, Codex, Copilot,
   Antigravity and Grok Build, as plain files, from the latest release the owner signed. A Mac runs it
   again every day. It waits for `v1.0.0`.
+- **[The shared check](docs/distribution/Agent-Files.md)** tells a repository when its `AGENTS.md`
+  loses its link here, or when a file holds something an agent reads and a person can't see.
 - **[Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md)** says how to run it on a
   computer or in a cloud environment, and holds the prompt to paste into any other agent.
 
