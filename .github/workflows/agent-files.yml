@@ -1,0 +1,53 @@
+name: Agent Files
+
+# Checks the files that tell AI agents how to work in the repository that calls it: that AGENTS.md
+# leads to the universal rules, that no file is for one tool alone, and that nothing in them is too
+# long or hidden. docs/distribution/Agent-Files.md sets out how it works.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  agent-files:
+    name: Agent files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # check out the repository
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: caller
+          persist-credentials: false
+
+      - name: Find the commit this workflow runs from
+        env:
+          SCRIPT_REPOSITORY: ${{ job.workflow_repository }}
+          SCRIPT_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          # With no repository, the checkout below would take the caller's own code, and with no
+          # commit its default branch, so the job stops here instead.
+          if [ -z "$SCRIPT_REPOSITORY" ] || ! [[ "$SCRIPT_SHA" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+            echo "::error title=Agent files::GitHub did not name the repository and commit this workflow runs from."
+            exit 1
+          fi
+
+      - name: Check out the script beside this workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: workflow
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Check the agent files
+        working-directory: caller
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RULES_REPOSITORY: ${{ job.workflow_repository }}
+        run: python3 -I ../workflow/.github/scripts/agent-files.py
