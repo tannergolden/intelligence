@@ -38,8 +38,10 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
 - **[The guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule forbids before
   it runs, such as a forced push, a deleted home folder or a key written into a file.
 - **[The setup script](.agents/setup/setup.sh)** installs all of it for Claude Code, Codex, Copilot,
-  Antigravity and Grok Build, as plain files. It takes the latest release that the owner signed, and
-  a Mac runs it again every day. It finds nothing to install until `v1.0.0` is out.
+  Antigravity and Grok Build, as plain files, from the latest release the owner signed. A Mac runs it
+  again every day. It waits for `v1.0.0`.
+- **[Giving Agents The Rules](docs/distribution/Giving-Agents-The-Rules.md)** says how to run it on a
+  computer or in a cloud environment, and holds the prompt to paste into any other agent.
 
 > [!NOTE]
 > The first version is being built on `Experimental`. A part is listed on this page once it is here.
