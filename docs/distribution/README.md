@@ -1,0 +1,59 @@
+<!--
+title: '🚚 DISTRIBUTION'
+description: 'What the distribution folder holds, and every page in it. Read it to find how a change is checked and released, or before you add a page here.'
+type: index
+keywords: [distribution, releases, checks, folder index]
+-->
+
+<!-- markdownlint-disable MD041 -->
+
+<div align="center">
+
+# 🚚 DISTRIBUTION
+
+<a name="top"></a>
+
+**How what this repository holds is checked, released and taken up.**
+
+_From a change to everyone who uses it._
+
+</div>
+
+---
+
+## 📂 What Goes Here
+
+- **How a change is checked** before it merges, and what to do when a check fails.
+- **How it is released**, and how the version is chosen.
+- **How others take it up**: setting it up, calling it, and moving to a later release.
+
+What keeps running between changes goes in `operations/`, and what a reader looks up in
+`references/`.
+
+---
+
+## 🗂️ Pages
+
+<!-- documentation index: written from the pages, so change a page and not this block -->
+
+| Document                                                  | Covers                                                                                                                                                        |
+| :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Agent Files](Agent-Files.md)                             | What the Agent Files workflow checks in a repository, the section every AGENTS.md holds, how to call the workflow, and what to do about each problem it finds |
+| [Changing The Shared Files](Changing-The-Shared-Files.md) | How to change what every agent receives                                                                                                                       |
+| [Giving Agents The Rules](Giving-Agents-The-Rules.md)     | How to give the universal rules, prompts, skill and guard to any AI agent                                                                                     |
+
+<!-- end of generated block -->
+
+---
+
+<div align="center">
+
+**A change counts once it reaches the people who use it.**
+
+[↑ Back to Top](#top)
+
+<br />
+
+Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
+
+</div>
