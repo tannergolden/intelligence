@@ -35,6 +35,8 @@ Other repositories hold no copy. Each one's `AGENTS.md` keeps its own facts and 
   it and send it. Only the one for naming a prompt has anything to fill in.
 - **[Follow The Standards](.agents/skills/follow-the-standards/SKILL.md)** is a skill with the steps
   for common jobs, such as opening a pull request, reviewing a change or releasing a version.
+- **[Hand Work To Subagents](.agents/skills/hand-work-to-subagents/SKILL.md)** is a skill for giving
+  work to other agents: when it pays, which model and effort each one gets, and how to check it.
 - **[Intelligence Guard](.agents/hooks/intelligence-guard.py)** blocks a tool call that a rule
   forbids before it runs, such as a forced push, a deleted home folder or a key written into a file.
 - **[Setup](.agents/setup/setup.sh)** is one script that installs all of it for Claude Code, Codex,

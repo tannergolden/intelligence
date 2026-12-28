@@ -25,12 +25,12 @@ _One word changed here is a word changed everywhere._
 
 No agent reads a branch you work on. A change arrives in one of these ways:
 
-| Who takes it                                                    | What it gets                                 | When                                                                                |
-| :-------------------------------------------------------------- | :------------------------------------------- | :---------------------------------------------------------------------------------- |
-| An agent that follows the link in an `AGENTS.md`, or the prompt | The rules                                    | As soon as the promotion merges into `Release`                                      |
-| A Mac with the setup script                                     | The rules, the prompts, the skill, the guard | The day after you push the release's signed tag, at 9 am or when the Mac next wakes |
-| A cloud environment with the setup script                       | The same                                     | The next time that cloud runs the script                                            |
-| A repository that calls the shared check                        | The check                                    | When it moves its pin to the release                                                |
+| Who takes it                                                    | What it gets                                  | When                                                                                |
+| :-------------------------------------------------------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------- |
+| An agent that follows the link in an `AGENTS.md`, or the prompt | The rules                                     | As soon as the promotion merges into `Release`                                      |
+| A Mac with the setup script                                     | The rules, the prompts, the skills, the guard | The day after you push the release's signed tag, at 9 am or when the Mac next wakes |
+| A cloud environment with the setup script                       | The same                                      | The next time that cloud runs the script                                            |
+| A repository that calls the shared check                        | The check                                     | When it moves its pin to the release                                                |
 
 So the pushed tag is what installs a release, not the published notes. Read them through before you
 push it.
@@ -54,7 +54,7 @@ the two before you change one:
    [Rules](../references/Rules.md). Where nobody tested it, the row says Judgement.
 
 A rule that has to hold needs more than words: a setting, a check, or the
-[guard](../../.agents/hooks/intelligence-guard.py). Test a prompt or the skill the same way, with
+[guard](../../.agents/hooks/intelligence-guard.py). Test a prompt or a skill the same way, with
 the request a person would really type.
 
 ---
